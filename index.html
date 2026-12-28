@@ -14,7 +14,7 @@
       --text: #eef2f7;
       --muted: #8e9bb0;
       --accent: #3b82f6;
-      --accent-2: #22c55e;
+      --green: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
     }
@@ -24,22 +24,22 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
+      padding-bottom: 86px;
     }
     header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 14, 20, 0.94);
+      background: rgba(11, 14, 20, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between;
     }
-    .brand { font-weight: 700; font-size: 17px; letter-spacing: .2px; }
+    .brand { font-weight: 800; font-size: 17px; }
     .badge {
-      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
       background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
     }
-    .badge.pro { color: #86efac; border-color: rgba(34,197,94,.4); background: rgba(34,197,94,.12); }
+    .badge.pro { color: #86efac; border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.12); }
     main { padding: 14px; max-width: 780px; margin: 0 auto; }
     .search-box {
       width: 100%; padding: 12px 14px; border-radius: 12px;
@@ -55,34 +55,42 @@
     .grid { display: grid; gap: 10px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; cursor: pointer; transition: border-color .15s;
+      padding: 14px; cursor: pointer;
     }
     .card:hover { border-color: var(--accent); }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .title { font-weight: 700; font-size: 16px; }
-    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
-    .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 12px; color: #cbd5e1; }
-    .pill { background: var(--card-2); padding: 4px 8px; border-radius: 8px; }
-    .pro-lock { color: var(--warn); font-size: 12px; font-weight: 700; }
+    .title { font-weight: 700; font-size: 15px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; line-height: 1.4; }
+    .stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 12px; }
+    .pill { background: var(--card-2); padding: 4px 8px; border-radius: 8px; color: #cbd5e1; }
     .section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .section h3 { margin: 0 0 8px; font-size: 15px; }
-    ul { margin: 6px 0 0; padding-left: 18px; color: #cbd5e1; font-size: 14px; }
+    .tag-ok { color: #86efac; font-weight: 700; }
+    .tag-bad { color: #fca5a5; font-weight: 700; }
+    .tag-pro { color: var(--warn); font-size: 11px; font-weight: 800; border: 1px solid rgba(245,158,11,.4); padding: 2px 7px; border-radius: 999px; }
+    ul { margin: 6px 0 0; padding-left: 18px; color: #cbd5e1; font-size: 13.5px; line-height: 1.45; }
     li { margin-bottom: 4px; }
-    input, textarea, select, button { font-family: inherit; }
     .input, .textarea {
       width: 100%; padding: 11px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      font-size: 14px; margin-top: 8px;
+      font-size: 14px; margin-top: 8px; font-family: inherit;
     }
     .btn {
-      width: 100%; padding: 12px; border-radius: 12px; border: 0;
+      width: 100%; padding: 11px; border-radius: 11px; border: 0;
       background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
       cursor: pointer; margin-top: 10px;
     }
+    .btn.sm { width: auto; padding: 6px 10px; font-size: 12px; margin-top: 0; }
     .btn.secondary { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
-    .btn.green { background: var(--accent-2); color: #06210f; }
+    .btn.green { background: var(--green); color: #052e16; }
+    .btn.danger { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+    .item-row {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
     .msg { margin-top: 8px; font-size: 13px; color: #93c5fd; }
     .err { color: #fca5a5; }
+    .ok { color: #86efac; }
     nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: rgba(11, 14, 20, 0.96); border-top: 1px solid var(--border);
@@ -104,13 +112,13 @@
 
   <main>
     <section id="tab-catalog">
-      <input id="searchInput" class="search-box" placeholder="Поиск: марка, модель, мотор, КПП..." />
+      <input id="searchInput" class="search-box" placeholder="Поиск: марка, модель, мотор (1.6, 2.0, TSI), КПП..." />
       <div class="filters" id="originFilters">
         <button class="chip active" data-origin="all">Все</button>
         <button class="chip" data-origin="foreign">Иномарки</button>
         <button class="chip" data-origin="ru">Lada / ВАЗ</button>
       </div>
-      <div id="statusLine" class="sub" style="margin-bottom:10px;">Загрузка каталога...</div>
+      <div id="statusLine" class="sub" style="margin-bottom:10px;">Загрузка...</div>
       <div id="carList" class="grid"></div>
     </section>
 
@@ -123,14 +131,15 @@
       <div class="section">
         <h3>Профиль</h3>
         <div id="userInfo" class="sub"></div>
-        <input id="promoInput" class="input" placeholder="Введите промокод (например, VIP2026)" />
+        <div id="proStatusText" class="msg"></div>
+        <input id="promoInput" class="input" placeholder="Введите промокод" />
         <button class="btn green" id="applyPromoBtn">Активировать промокод</button>
         <div id="promoMsg" class="msg"></div>
       </div>
 
       <div class="section">
         <h3>Заявка на подбор / проверку</h3>
-        <input id="reqCar" class="input" placeholder="Какое авто интересует" />
+        <input id="reqCar" class="input" placeholder="Какое авто и мотор интересуют" />
         <input id="reqPhone" class="input" placeholder="Контакт (@username или телефон)" />
         <button class="btn" id="sendReqBtn">Отправить заявку</button>
         <div id="reqMsg" class="msg"></div>
@@ -139,16 +148,33 @@
 
     <section id="tab-admin" class="hidden">
       <div class="section">
-        <h3>Админ-панель: добавить авто (JSON)</h3>
-        <textarea id="adminCarJson" class="textarea" rows="7" placeholder='{"id":"skoda_octavia_a7","brand":"Skoda","model":"Octavia A7","origin":"foreign","years":"2013-2020","engine":"1.4 TSI","hp":150,"gearbox":"DSG","stock":8.2,"real":8.6,"pro":false,"gearboxNote":"Смотреть сцепления.","engineNote":"Контроль помпы и масла.","checklist":["Замер ЛКП","Компьютерная диагностика"]}'></textarea>
-        <button class="btn" id="saveCarBtn">Сохранить авто в Firebase</button>
-        <div id="adminMsg" class="msg"></div>
-      </div>
-      <div class="section">
-        <h3>Создать промокод</h3>
-        <input id="promoCodeNew" class="input" placeholder="Код (например, AUTO100)" />
+        <h3>Промокоды</h3>
+        <input id="promoCodeNew" class="input" placeholder="Код (например, START30)" />
         <input id="promoDaysNew" class="input" type="number" value="30" placeholder="Дней PRO" />
         <button class="btn green" id="savePromoBtn">Создать промокод</button>
+        <div id="promoAdminMsg" class="msg"></div>
+        <div id="promosList"></div>
+      </div>
+
+      <div class="section">
+        <div class="row">
+          <h3 style="margin:0;">База пользователей</h3>
+          <button class="btn sm secondary" id="refreshAdminBtn">Обновить</button>
+        </div>
+        <div id="usersCount" class="sub"></div>
+        <div id="usersList"></div>
+      </div>
+
+      <div class="section">
+        <h3>Заявки</h3>
+        <div id="requestsList"></div>
+      </div>
+
+      <div class="section">
+        <h3>Добавить комплектацию (JSON)</h3>
+        <textarea id="adminCarJson" class="textarea" rows="7" placeholder='{"id":"vw_polo_16_mt","brand":"Volkswagen","model":"Polo Sedan","origin":"foreign","years":"2015–2020","engine":"1.6 MPI (CWVA)","hp":110,"gearbox":"МКПП 5-ст.","stock":10.5,"real":11.0,"reliable":"Простой атмосферник, крепкая механика.","unreliable":"Стук поршней на холодную, расход масла.","intervals":["Масло ДВС — 7–10 тыс. км","Ремень ГРМ — 90 тыс. км","Масло МКПП — 80 тыс. км"],"checklist":["Замер ЛКП","Холодный пуск","Сцепление"]}'></textarea>
+        <button class="btn" id="saveCarBtn">Сохранить в Firebase</button>
+        <div id="adminCarMsg" class="msg"></div>
       </div>
     </section>
   </main>
@@ -162,151 +188,230 @@
   <script>
     const ADMIN_ID = 1883448951;
     const DB_BASE = "https://avto-expert-default-rtdb.firebaseio.com/auto_app";
+    const LS_PROMOS = "ae_promos_v2";
+    const LS_USERS = "ae_users_v2";
 
+    // Каждая машина, каждый объём и каждая КПП — отдельная карточка.
+    // Бесплатно: основное + что надёжно. PRO: что ненадёжно + интервалы замен + чек-лист.
     const SEED_CARS = [
-      // --- LADA / ВАЗ ---
-      { id:"lada_granta_fl", brand:"Lada", model:"Granta FL", origin:"ru", years:"2018–н.в.", engine:"1.6 (8v/16v)", hp:90, gearbox:"МКПП 5-ст. / АМТ", stock:11.6, real:12.1, pro:false, gearboxNote:"МКПП надёжна, АМТ требует проверки сцепления и актуатора.", engineNote:"Простой мотор, следить за ремнём ГРМ и помпой.", checklist:["ЛКП и антикор","Замок зажигания и электрика","Ходовая часть"] },
-      { id:"lada_granta_1", brand:"Lada", model:"Granta I", origin:"ru", years:"2011–2018", engine:"1.6 MPI", hp:87, gearbox:"МКПП / АКПП Jatco", stock:11.8, real:12.4, pro:false, gearboxNote:"АКПП Jatco JF414E живучий, но менять масло раз в 45 тыс.", engineNote:"Проверять регулировку клапанов и течи сальников.", checklist:["Пороги и арки","Пробег на такси","Состояние сцепления"] },
-      { id:"lada_vesta_1", brand:"Lada", model:"Vesta I", origin:"ru", years:"2015–2022", engine:"1.6 / 1.8", hp:106, gearbox:"МКПП / CVT / АМТ", stock:11.8, real:12.3, pro:false, gearboxNote:"Вариатор Jatco не любит пробуксовки; МКПП оптимальна.", engineNote:"На 1.8 проверять расход масла.", checklist:["Втулки стабилизатора","Пороги и кромка капота","Ошибки ЭБУ"] },
-      { id:"lada_vesta_ng", brand:"Lada", model:"Vesta NG", origin:"ru", years:"2022–н.в.", engine:"1.6 / 1.8 EVO", hp:122, gearbox:"МКПП / CVT", stock:11.2, real:11.8, pro:false, gearboxNote:"Проверять плавность старта и отсутствие шумов.", engineNote:"Следить за ремнём ГРМ, уровнем масла и охлаждением.", checklist:["Электрика и мультимедиа","Пороги и арки","Тормоза"] },
-      { id:"lada_largus", brand:"Lada", model:"Largus", origin:"ru", years:"2012–н.в.", engine:"1.6 (K4M/ВАЗ)", hp:106, gearbox:"МКПП 5-ст.", stock:13.2, real:13.9, pro:false, gearboxNote:"Короткие передачи, ресурс высокий.", engineNote:"На K4M следить за ремнём ГРМ и фазорегулятором.", checklist:["Коммерческий пробег","Задние двери и пороги","Состояние сцепления"] },
-      { id:"lada_xray", brand:"Lada", model:"XRAY / Cross", origin:"ru", years:"2015–2022", engine:"1.6 / 1.8", hp:122, gearbox:"МКПП / АМТ / CVT", stock:11.1, real:11.7, pro:false, gearboxNote:"Лучше брать на МКПП или свежем CVT.", engineNote:"Контроль масла на 1.8.", checklist:["Состояние ЛКП","Скрипы в салоне","Ходовая часть"] },
-      { id:"lada_niva_travel", brand:"Lada", model:"Niva Travel", origin:"ru", years:"2021–н.в.", engine:"1.7", hp:80, gearbox:"МКПП 5-ст. + раздатка", stock:17.5, real:18.2, pro:false, gearboxNote:"Смотреть люфты, вибрации карданов и течи сальников.", engineNote:"Простой мотор, важны охлаждение и отсутствие течей.", checklist:["Люфт в трансмиссии","Антикор и пороги","Работа понижайки и блокировки"] },
-      { id:"lada_niva_legend", brand:"Lada", model:"Niva Legend (2121)", origin:"ru", years:"1977–н.в.", engine:"1.7", hp:83, gearbox:"МКПП 5-ст. + раздатка", stock:17.0, real:17.8, pro:false, gearboxNote:"Шум и вибрации — норма, но не сильные удары.", engineNote:"Проверять гидронатяжитель цепи и помпу.", checklist:["Ржавчина днища и порогов","ШРУСы и карданы","Рулевое управление"] },
-      { id:"lada_priora", brand:"Lada", model:"Priora (2170)", origin:"ru", years:"2007–2018", engine:"1.6 16v", hp:98, gearbox:"МКПП 5-ст.", stock:11.5, real:12.0, pro:false, gearboxNote:"Надёжная, но может гудеть на 2-й передаче.", engineNote:"На старых моторах гнёт клапана при обрыве ГРМ.", checklist:["Стаканы и дно","Следы жёсткого тюнинга","Кондиционер"] },
-      { id:"lada_kalina_2", brand:"Lada", model:"Kalina II", origin:"ru", years:"2013–2018", engine:"1.6 (8v/16v)", hp:106, gearbox:"МКПП / АКПП Jatco", stock:11.6, real:12.2, pro:false, gearboxNote:"АКПП Jatco работает отлично при своевременном ТО.", engineNote:"Проверять катушки зажигания и печку.", checklist:["Пороги и арки","Рейка и подвеска","Электрика"] },
-      { id:"lada_2114", brand:"Lada", model:"ВАЗ-2114", origin:"ru", years:"2001–2013", engine:"1.6 8v", hp:81, gearbox:"МКПП 5-ст.", stock:13.0, real:13.6, pro:false, gearboxNote:"Простая и дешёвая в ремонте.", engineNote:"Проверять компрессию и дымность.", checklist:["Кузов на коррозию","Дно и пороги","Состояние балки"] },
-      { id:"lada_2110", brand:"Lada", model:"ВАЗ-2110 / 2112", origin:"ru", years:"1995–2009", engine:"1.6 16v", hp:89, gearbox:"МКПП 5-ст.", stock:12.5, real:13.2, pro:false, gearboxNote:"Смотреть включение 2-й передачи.", engineNote:"Контроль ремня ГРМ и системы охлаждения.", checklist:["Лонжероны и стаканы","Печка и электрика","Осмотр на подъёмнике"] },
-      { id:"lada_2107", brand:"Lada", model:"ВАЗ-2107", origin:"ru", years:"1982–2012", engine:"1.6 (инжектор)", hp:73, gearbox:"МКПП 5-ст.", stock:15.0, real:16.0, pro:false, gearboxNote:"Проверять вой редуктора заднего моста.", engineNote:"Простая, следить за цепью и охлаждением.", checklist:["Гниль полов и порогов","Люфт рулевого редуктора","Тормоза"] },
+      // --- LADA ---
+      {
+        id:"lada_granta_fl_16_8v_mt", brand:"Lada", model:"Granta FL", origin:"ru", years:"2018–н.в.",
+        engine:"1.6 (8v, 11182/11186)", hp:90, gearbox:"МКПП 5-ст.", stock:11.6, real:12.2,
+        reliable:"Тяговитый на низах 8-клапанник, простая и дешёвая механика, доступные запчасти.",
+        unreliable:"Тросовая КПП может выть на 2-й передаче, слабые уплотнители и скрипы салона, ранняя коррозия на сколах.",
+        intervals:["Масло ДВС — каждые 7–8 тыс. км","Ремень ГРМ и ролик — 60–90 тыс. км","Регулировка клапанов — 30–40 тыс. км","Масло МКПП — 60–75 тыс. км","Свечи — 30 тыс. км"],
+        checklist:["Осмотр порогов, арок и кромки капота","Проверка шумов МКПП на 2-й передаче","Проверка печки и электрики"]
+      },
+      {
+        id:"lada_granta_fl_16_16v_mt", brand:"Lada", model:"Granta FL", origin:"ru", years:"2018–н.в.",
+        engine:"1.6 (16v, 21127)", hp:106, gearbox:"МКПП 5-ст.", stock:10.5, real:11.1,
+        reliable:"Бодрая динамика, гидрокомпенсаторы, безвтыковые поршни на свежих годах.",
+        unreliable:"Течи прокладки клапанной крышки, катушки зажигания, гул коробки, слабый антикор с завода.",
+        intervals:["Масло ДВС — 7–8 тыс. км","Ремень ГРМ с роликами и помпой — 75–90 тыс. км","Масло МКПП — 70 тыс. км","Тормозная жидкость — 45 тыс. км"],
+        checklist:["Проверка потеков масла сверху мотора","Тест сцепления и включения передач","Толщина ЛКП и днище"]
+      },
+      {
+        id:"lada_granta_16_at_jatco", brand:"Lada", model:"Granta I", origin:"ru", years:"2012–2018",
+        engine:"1.6 (16v, 21126)", hp:98, gearbox:"АКПП 4-ст. Jatco JF414E", stock:13.7, real:14.3,
+        reliable:"Японский автомат Jatco очень живучий в городе, мотор 21126 ресурсный при хорошем ТО.",
+        unreliable:"Старая версия 21126 гнёт клапана при обрыве ГРМ; повышенный расход топлива с 4-ст. АКПП; ржавчина кузова.",
+        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 45–50 тыс. км","Комплект ГРМ и помпа — 60–75 тыс. км","Охлаждающая жидкость — 60 тыс. км"],
+        checklist:["Проверка пинков АКПП на горячую","Дата последней замены ГРМ","Коррозия порогов и дна"]
+      },
+      {
+        id:"lada_vesta_16_mt", brand:"Lada", model:"Vesta I", origin:"ru", years:"2015–2022",
+        engine:"1.6 (21129)", hp:106, gearbox:"МКПП 5-ст.", stock:11.8, real:12.4,
+        reliable:"Устойчивое шасси, надёжный и простой мотор 1.6, понятная механика.",
+        unreliable:"Втулки стабилизатора и стойки часто сдаются; на ранних версиях была недолговечная гофра глушителя и робот.",
+        intervals:["Масло ДВС — 7–8 тыс. км","Ремень ГРМ и помпа — 75–90 тыс. км","Масло МКПП — 75 тыс. км","Свечи — 30 тыс. км"],
+        checklist:["Стуки передней подвески","Состояние гофры выхлопа","Проверка пробега по такси"]
+      },
+      {
+        id:"lada_vesta_16_cvt", brand:"Lada", model:"Vesta I", origin:"ru", years:"2019–2022",
+        engine:"1.6 (H4M, Renault-Nissan)", hp:113, gearbox:"Вариатор Jatco JF015E", stock:12.2, real:12.8,
+        reliable:"Очень комфортная связка для города, мотор H4M экономичный и цепной.",
+        unreliable:"Вариатор не любит пробуксовки, агрессивный старт и перегрев; у H4M возможен лёгкий расход масла к 100+ тыс.",
+        intervals:["Масло ДВС — 7–8 тыс. км","Жидкость CVT со снятием поддона и фильтра — 40–45 тыс. км","Антифриз — 60 тыс. км","Свечи иридий — 60 тыс. км"],
+        checklist:["Проверка CVT на рывки и шум при разгоне","История замены жидкости в вариаторе","Осмотр свечей/впуска"]
+      },
+      {
+        id:"lada_vesta_18_mt", brand:"Lada", model:"Vesta I", origin:"ru", years:"2016–2022",
+        engine:"1.8 (21179)", hp:122, gearbox:"МКПП 5-ст. Renault", stock:10.2, real:10.9,
+        reliable:"Хорошая тяга на трассе, крепкая коробка Renault JR5.",
+        unreliable:"Главная проблема — риск масложора на ранних партиях (особенно до 2019 г.); дороже в ремонте, чем 1.6.",
+        intervals:["Масло ДВС — 6–7 тыс. км (строго контроль уровня)","Ремень ГРМ — 75 тыс. км","Масло МКПП — 80 тыс. км","Топливный фильтр — 30 тыс. км"],
+        checklist:["Уточнить реальный расход масла","Осмотр выхлопной трубы на копоть","Компьютерная диагностика"]
+      },
+      {
+        id:"lada_niva_travel_17", brand:"Lada", model:"Niva Travel", origin:"ru", years:"2021–н.в.",
+        engine:"1.7 (2123)", hp:80, gearbox:"МКПП 5-ст. + раздатка", stock:17.5, real:18.4,
+        reliable:"Проходимость, энергоёмкая подвеска, предельно простой атмосферник.",
+        unreliable:"Вибрации карданов, течи сальников раздатки и мостов, слабая динамика на трассе, шум в салоне.",
+        intervals:["Масло ДВС — 7–8 тыс. км","Масло в мостах и раздатке — 30–40 тыс. км","Шприцовка крестовин — 10 тыс. км","Антифриз — 45 тыс. км"],
+        checklist:["Проверка люфтов в трансмиссии","Проверка понижайки и блокировки","Антикор днища и порогов"]
+      },
 
       // --- VOLKSWAGEN ---
-      { id:"vw_polo_sedan", brand:"Volkswagen", model:"Polo Sedan", origin:"foreign", years:"2015–2020", engine:"1.6 MPI", hp:110, gearbox:"АКПП 6-ст. AQ250", stock:11.2, real:11.6, pro:false, gearboxNote:"Aisin AQ250 живучий, но любит смену ATF раз в 50–60 тыс. км.", engineNote:"Смотреть стук поршней на холодную и состояние ремня ГРМ.", checklist:["Замер ЛКП по порогам","Диагностика АКПП","Проверка кондиционера"] },
-      { id:"vw_polo_liftback", brand:"Volkswagen", model:"Polo Liftback", origin:"foreign", years:"2020–2022", engine:"1.6 MPI / 1.4 TSI", hp:125, gearbox:"АКПП / DSG", stock:9.2, real:9.6, pro:false, gearboxNote:"На 1.4 TSI стоит DQ200, проверять сцепления.", engineNote:"Следить за уровнем масла и помпой.", checklist:["История обслуживания","Работа в такси","ЛКП капота"] },
-      { id:"vw_golf_7", brand:"Volkswagen", model:"Golf VII", origin:"foreign", years:"2012–2020", engine:"1.4 TSI", hp:150, gearbox:"DSG DQ200", stock:8.2, real:8.6, pro:true, gearboxNote:"Смотреть адаптации и остаток сцеплений.", engineNote:"Помпа, термостат и фазорегулятор.", checklist:["Осмотр кузова","Компьютерная диагностика","Подвеска"] },
-      { id:"vw_jetta_6", brand:"Volkswagen", model:"Jetta VI", origin:"foreign", years:"2011–2018", engine:"1.6 MPI / 1.4 TSI", hp:110, gearbox:"АКПП / DSG", stock:11.8, real:12.3, pro:false, gearboxNote:"С 1.6 MPI идёт надёжный Aisin.", engineNote:"Проверять цепь на старых 1.4 TSI.", checklist:["Зазоры и ЛКП","Электрика дверей","Ходовая"] },
-      { id:"vw_passat_b8", brand:"Volkswagen", model:"Passat B8", origin:"foreign", years:"2015–2022", engine:"1.4 TSI / 1.8 TSI", hp:180, gearbox:"DSG DQ200 / DQ250", stock:7.9, real:8.3, pro:true, gearboxNote:"DQ250 выдерживает больше момента, но любит замену масла.", engineNote:"Контроль термостата и маслоотделителя.", checklist:["Пробег по блокам","Матричная оптика","Диагностика DSG"] },
-      { id:"vw_tiguan_2", brand:"Volkswagen", model:"Tiguan II", origin:"foreign", years:"2016–2023", engine:"1.4 / 2.0 TSI", hp:180, gearbox:"DSG DQ250 / DQ500", stock:7.7, real:8.2, pro:true, gearboxNote:"DQ500 очень крепкая, менять масло раз в 60 тыс.", engineNote:"Смотреть течи помпы и нагар на впуске.", checklist:["Работа Haldex","Толщина ЛКП","Компьютерная проверка"] },
-      { id:"vw_touareg_nf", brand:"Volkswagen", model:"Touareg NF", origin:"foreign", years:"2010–2018", engine:"3.0 TDI", hp:245, gearbox:"АКПП 8-ст. Aisin", stock:7.6, real:8.0, pro:true, gearboxNote:"Очень надёжная коробка.", engineNote:"Смотреть цепи ГРМ, течи в развале блока.", checklist:["Пневмоподвеска","Состояние форсунок","Кузов"] },
+      {
+        id:"vw_polo_16_mt", brand:"Volkswagen", model:"Polo Sedan", origin:"foreign", years:"2015–2020",
+        engine:"1.6 MPI (CWVA)", hp:110, gearbox:"МКПП 5-ст.", stock:10.5, real:11.0,
+        reliable:"Крепкая механика MQ200, отличная управляемость, оцинкованный кузов.",
+        unreliable:"Возможен стук поршней на холодную и расход масла до 200–300 г/1000 км; со временем течёт помпа.",
+        intervals:["Масло ДВС — 7–10 тыс. км","Ремень ГРМ — 90–120 тыс. км","Масло МКПП — 80–90 тыс. км","Свечи — 30–40 тыс. км"],
+        checklist:["Холодный запуск (стук поршней)","Осмотр корпуса помпы","Проверка на работу в такси"]
+      },
+      {
+        id:"vw_polo_16_at", brand:"Volkswagen", model:"Polo Sedan", origin:"foreign", years:"2015–2020",
+        engine:"1.6 MPI (CWVA)", hp:110, gearbox:"АКПП 6-ст. Aisin AQ250", stock:11.7, real:12.2,
+        reliable:"Очень удачная связка с японским автоматом Aisin 09G — идеально для города.",
+        unreliable:"У CWVA возможен угар масла; АКПП не любит перегрев и езду без замены масла после 100 тыс. км.",
+        intervals:["Масло ДВС — 7–10 тыс. км","ATF в АКПП — 50–60 тыс. км","Ремень ГРМ — 90–120 тыс. км","Тормозная жидкость — 45 тыс. км"],
+        checklist:["Плавность переключений АКПП на горячую","Следы подтёков антифриза","Замер ЛКП"]
+      },
+      {
+        id:"vw_polo_14_tsi_dsg", brand:"Volkswagen", model:"Polo Liftback", origin:"foreign", years:"2020–2022",
+        engine:"1.4 TSI (CZCA)", hp:125, gearbox:"DSG 7-ст. DQ200", stock:9.2, real:9.6,
+        reliable:"Отличная динамика и низкий расход, мотор CZCA доработан и ресурсен.",
+        unreliable:"Сухое сцепление DQ200 изнашивается в тяжёлых пробках; требователен к 95–100 бензину.",
+        intervals:["Масло ДВС — 7–8 тыс. км","Ремень ГРМ — 100–120 тыс. км","Масло в мех. части и мехатронике DQ200 — 60 тыс. км","Свечи — 40 тыс. км"],
+        checklist:["Компьютерная проверка остатка сцеплений DSG","Осмотр помпы","Проверка на ДТП и такси"]
+      },
+      {
+        id:"vw_tiguan_20_tsi_dsg", brand:"Volkswagen", model:"Tiguan II", origin:"foreign", years:"2016–2023",
+        engine:"2.0 TSI (CZPA / CHHB)", hp:180, gearbox:"DSG 7-ст. DQ500", stock:7.7, real:8.2,
+        reliable:"Мокрая коробка DQ500 — одна из самых крепких, отличная динамика и полный привод.",
+        unreliable:"К 80–120 тыс. возможны течь помпы/термостата и нагар на впускных клапанах.",
+        intervals:["Масло ДВС — 7 тыс. км","Масло в DQ500 — 60 тыс. км","Масло в муфте Haldex + сетка — 40–50 тыс. км","Антифриз — 60–80 тыс. км"],
+        checklist:["Диагностика DQ500 и Haldex","Осмотр помпы на течи","Толщина ЛКП"]
+      },
 
       // --- SKODA ---
-      { id:"skoda_octavia_a5", brand:"Skoda", model:"Octavia A5", origin:"foreign", years:"2008–2013", engine:"1.6 MPI / 1.8 TSI", hp:102, gearbox:"АКПП / МКПП", stock:12.4, real:13.0, pro:false, gearboxNote:"С 1.6 надёжный Aisin 09G.", engineNote:"На 1.8 TSI обязательна проверка масложора.", checklist:["Арки и пороги","Электрика","Компрессия"] },
-      { id:"skoda_octavia_a7", brand:"Skoda", model:"Octavia A7", origin:"foreign", years:"2013–2020", engine:"1.4 TSI / 1.8 TSI", hp:150, gearbox:"DSG DQ200 / DQ250", stock:8.2, real:8.6, pro:true, gearboxNote:"Смотреть износ сцеплений, мехатроник и адаптации.", engineNote:"Контроль помпы, термостата и расхода масла.", checklist:["Замер ЛКП","Компьютерная диагностика","Ходовая часть"] },
-      { id:"skoda_octavia_a8", brand:"Skoda", model:"Octavia A8", origin:"foreign", years:"2020–2023", engine:"1.4 TSI", hp:150, gearbox:"АКПП 8-ст. Aisin", stock:9.0, real:9.4, pro:true, gearboxNote:"Классический автомат — большой плюс для города.", engineNote:"Надёжный CZDA, следить за бензином.", checklist:["Глюки мультимедиа","Замер ЛКП","Состояние шин и дисков"] },
-      { id:"skoda_rapid_1", brand:"Skoda", model:"Rapid I", origin:"foreign", years:"2014–2020", engine:"1.6 MPI", hp:110, gearbox:"АКПП 6-ст. AQ250", stock:11.6, real:12.1, pro:false, gearboxNote:"Надёжная связка для города и трассы.", engineNote:"Проверять ремень ГРМ и масложор.", checklist:["Проверка на такси","Подвеска","Салон"] },
-      { id:"skoda_rapid_2", brand:"Skoda", model:"Rapid II", origin:"foreign", years:"2020–2022", engine:"1.6 MPI / 1.4 TSI", hp:125, gearbox:"АКПП / DSG", stock:9.2, real:9.7, pro:false, gearboxNote:"DQ200 требует плавной езды в пробках.", engineNote:"Своевременная замена масла.", checklist:["История ДТП","Диодная оптика","ЛКП"] },
-      { id:"skoda_superb_3", brand:"Skoda", model:"Superb III", origin:"foreign", years:"2015–2022", engine:"2.0 TSI", hp:220, gearbox:"DSG DQ250 / DQ381", stock:7.0, real:7.4, pro:true, gearboxNote:"Хорошо держит нагрузку, проверять масло.", engineNote:"Смотреть помпу и цепь.", checklist:["Состояние салона","Диагностика DSG","Подвеска"] },
-      { id:"skoda_kodiaq", brand:"Skoda", model:"Kodiaq", origin:"foreign", years:"2017–2023", engine:"1.4 / 2.0 TSI", hp:180, gearbox:"DSG DQ250 / DQ500", stock:8.2, real:8.7, pro:true, gearboxNote:"На 2.0 TSI стоит выносливая DQ500.", engineNote:"Следить за охлаждением и маслом.", checklist:["Полный привод Haldex","Кузов и стёкла","Электрика"] },
-      { id:"skoda_karoq", brand:"Skoda", model:"Karoq", origin:"foreign", years:"2019–2022", engine:"1.4 TSI", hp:150, gearbox:"АКПП 8-ст. / DSG", stock:8.8, real:9.3, pro:false, gearboxNote:"На переднем приводе идёт классический автомат.", engineNote:"Проверенный CZDA.", checklist:["ЛКП крыши и капота","Тормоза","Диагностика ошибок"] },
+      {
+        id:"skoda_octavia_a7_14_tsi_dsg", brand:"Skoda", model:"Octavia A7", origin:"foreign", years:"2013–2020",
+        engine:"1.4 TSI (CZDA / CHPA)", hp:150, gearbox:"DSG 7-ст. DQ200", stock:8.2, real:8.6,
+        reliable:"Удачный ременной мотор EA211, огромный багажник, отличная экономичность.",
+        unreliable:"На больших пробегах требуют замены сцепления или мехатроник DQ200; слабая заводская помпа.",
+        intervals:["Масло ДВС — 7–8 тыс. км","Ремень ГРМ — 100–120 тыс. км","Масло в DQ200 — 60 тыс. км","Свечи — 30–40 тыс. км"],
+        checklist:["Остаток дисков сцепления через сканер","Проверка помпы и термостата","История ДТП"]
+      },
+      {
+        id:"skoda_octavia_a7_16_at", brand:"Skoda", model:"Octavia A7", origin:"foreign", years:"2014–2020",
+        engine:"1.6 MPI (CWVA)", hp:110, gearbox:"АКПП 6-ст. Aisin AQ250", stock:12.2, real:12.8,
+        reliable:"Максимально простая и ликвидная связка без турбины и робота.",
+        unreliable:"Слабая динамика на трассе, возможен умеренный расход масла на CWVA.",
+        intervals:["Масло ДВС — 7–10 тыс. км","ATF в АКПП — 50–60 тыс. км","Ремень ГРМ — 90–120 тыс. км","Свечи — 30 тыс. км"],
+        checklist:["Проверка на работу в такси","Толчки АКПП при переключении R/D","Подвеска"]
+      },
+      {
+        id:"skoda_octavia_a7_18_tsi_dsg", brand:"Skoda", model:"Octavia A7", origin:"foreign", years:"2013–2019",
+        engine:"1.8 TSI (CJSA)", hp:180, gearbox:"DSG 7-ст. DQ200", stock:7.4, real:7.8,
+        reliable:"Очень быстрая и эластичная, хороший ресурс блока при правильном масле.",
+        unreliable:"DQ200 работает на пределе крутящего момента; встречаются течи термостата и помпы.",
+        intervals:["Масло ДВС — 6–7 тыс. км","Масло в DQ200 — 50–60 тыс. км","Свечи — 30 тыс. км","Цепь ГРМ (проверка угла) — после 120 тыс. км"],
+        checklist:["Проверка сцеплений и чип-тюнинга","Угол натяжения цепи","Течи антифриза"]
+      },
 
       // --- KIA / HYUNDAI ---
-      { id:"kia_rio_3", brand:"Kia", model:"Rio III", origin:"foreign", years:"2011–2017", engine:"1.4 / 1.6 MPI", hp:123, gearbox:"АКПП 4/6-ст.", stock:11.2, real:11.8, pro:false, gearboxNote:"6-ст. АКПП после рестайлинга очень живучая.", engineNote:"Эндоскопия цилиндров, катализатор.", checklist:["Проверка на такси","Зазоры и ЛКП","Рулевая рейка"] },
-      { id:"kia_rio_4", brand:"Kia", model:"Rio IV", origin:"foreign", years:"2017–2023", engine:"1.6 MPI", hp:123, gearbox:"АКПП 6-ст.", stock:11.4, real:11.9, pro:false, gearboxNote:"Проверять пинки на холодную и состояние масла.", engineNote:"Эндоскопия цилиндров и проверка катализатора.", checklist:["Проверка на работу в такси","ЛКП и зазоры","Состояние подвески"] },
-      { id:"kia_ceed_jd", brand:"Kia", model:"Ceed (JD)", origin:"foreign", years:"2012–2018", engine:"1.6 MPI", hp:130, gearbox:"АКПП 6-ст.", stock:11.5, real:12.0, pro:false, gearboxNote:"Надёжный гидротрансформатор.", engineNote:"Катализатор — проверять первым делом.", checklist:["Замер ЛКП","Задняя подвеска","Электрика"] },
-      { id:"kia_ceed_cd", brand:"Kia", model:"Ceed (CD)", origin:"foreign", years:"2018–2022", engine:"1.6 / 1.5 T-GDI", hp:150, gearbox:"АКПП / DCT", stock:8.8, real:9.3, pro:true, gearboxNote:"На турбо стоит робот 7DCT — смотреть перегревы.", engineNote:"1.6 прост, но важен катализатор.", checklist:["Катализатор","Подвеска","Мультимедиа"] },
-      { id:"kia_cerato_4", brand:"Kia", model:"Cerato IV", origin:"foreign", years:"2018–2022", engine:"2.0 MPI", hp:150, gearbox:"АКПП 6-ст.", stock:9.8, real:10.3, pro:true, gearboxNote:"Хороший классический автомат.", engineNote:"Обязательна эндоскопия на задиры.", checklist:["Эндоскопия G4NA","ЛКП","Тормоза"] },
-      { id:"kia_k5", brand:"Kia", model:"K5", origin:"foreign", years:"2020–2023", engine:"2.0 / 2.5 GDI", hp:194, gearbox:"АКПП 6/8-ст.", stock:8.6, real:9.1, pro:true, gearboxNote:"Плавная и крепкая коробка.", engineNote:"Следить за качеством бензина и масла.", checklist:["История в каршеринге/такси","Оптика","Кузов"] },
-      { id:"kia_optima_4", brand:"Kia", model:"Optima IV (JF)", origin:"foreign", years:"2015–2020", engine:"2.0 / 2.4 GDI", hp:188, gearbox:"АКПП 6-ст.", stock:9.1, real:9.6, pro:true, gearboxNote:"Надёжный автомат.", engineNote:"На 2.4 следить за вкладышами и маслом.", checklist:["Проверка на такси","Эндоскопия","Подвеска"] },
-      { id:"kia_sportage_4", brand:"Kia", model:"Sportage IV", origin:"foreign", years:"2016–2021", engine:"2.0 MPI", hp:150, gearbox:"АКПП 6-ст.", stock:11.1, real:11.7, pro:true, gearboxNote:"Без проблем при замене масла.", engineNote:"Проверка цилиндров на задиры.", checklist:["Шлицы полного привода","Эндоскопия","ЛКП"] },
-      { id:"kia_sorento_prime", brand:"Kia", model:"Sorento Prime", origin:"foreign", years:"2015–2020", engine:"2.2 CRDi", hp:200, gearbox:"АКПП 6/8-ст.", stock:9.4, real:9.9, pro:true, gearboxNote:"Выносливая АКПП.", engineNote:"Дизель отличный, следить за ЕГР и форсунками.", checklist:["Шлицы раздатки","Форсунки","Задние арки"] },
-      { id:"hyundai_solaris_1", brand:"Hyundai", model:"Solaris I", origin:"foreign", years:"2011–2017", engine:"1.4 / 1.6 MPI", hp:123, gearbox:"АКПП 4/6-ст.", stock:11.2, real:11.7, pro:false, gearboxNote:"6-ст. лучше и экономичнее.", engineNote:"Катализатор и задиры.", checklist:["Скрученный пробег","Задняя балка","Кондиционер"] },
-      { id:"hyundai_solaris_2", brand:"Hyundai", model:"Solaris II", origin:"foreign", years:"2017–2023", engine:"1.6 MPI", hp:123, gearbox:"АКПП 6-ст.", stock:11.2, real:11.7, pro:false, gearboxNote:"Проверенная временем коробка.", engineNote:"Своевременная замена масла раз в 7–8 тыс.", checklist:["Проверка на такси","ЛКП","Ходовая"] },
-      { id:"hyundai_elantra_6", brand:"Hyundai", model:"Elantra VI", origin:"foreign", years:"2015–2020", engine:"1.6 / 2.0 MPI", hp:150, gearbox:"АКПП 6-ст.", stock:9.9, real:10.4, pro:false, gearboxNote:"Плавный гидротрансформатор.", engineNote:"На 2.0 проверять цилиндры.", checklist:["Состояние катализатора","Электрика","Подвеска"] },
-      { id:"hyundai_sonata_dn8", brand:"Hyundai", model:"Sonata (DN8)", origin:"foreign", years:"2019–2023", engine:"2.0 / 2.5 MPI", hp:180, gearbox:"АКПП 6-ст.", stock:9.2, real:9.8, pro:true, gearboxNote:"Надёжный автомат.", engineNote:"На 2.5 Smartstream проверять расход масла.", checklist:["Капот и бампер на сколы","Мультимедиа","История ТО"] },
-      { id:"hyundai_creta_1", brand:"Hyundai", model:"Creta I", origin:"foreign", years:"2016–2021", engine:"1.6 / 2.0 MPI", hp:150, gearbox:"АКПП 6-ст.", stock:11.3, real:11.9, pro:false, gearboxNote:"Очень ресурсная коробка.", engineNote:"Эндоскопия 2.0 обязательна.", checklist:["Крышка багажника на коррозию","Полный привод","Подвеска"] },
-      { id:"hyundai_tucson_3", brand:"Hyundai", model:"Tucson III", origin:"foreign", years:"2015–2021", engine:"2.0 MPI / 2.0 CRDi", hp:150, gearbox:"АКПП 6-ст.", stock:11.1, real:11.6, pro:true, gearboxNote:"Без слабых мест.", engineNote:"Дизель надёжнее бензина 2.0.", checklist:["Шлицы полного привода","Кузов","Эндоскопия"] },
-      { id:"hyundai_santa_fe_4", brand:"Hyundai", model:"Santa Fe IV", origin:"foreign", years:"2018–2023", engine:"2.2 CRDi", hp:200, gearbox:"АКПП 8-ст. / DCT", stock:9.4, real:9.9, pro:true, gearboxNote:"Классический автомат 8-ст. предпочтительнее робота.", engineNote:"Мотор ресурсный, следить за топливом.", checklist:["Пневма/амортизаторы","Профилактика полного привода","ЛКП"] },
+      {
+        id:"kia_rio_4_16_at", brand:"Kia", model:"Rio IV", origin:"foreign", years:"2017–2023",
+        engine:"1.6 MPI (G4FG)", hp:123, gearbox:"АКПП 6-ст.", stock:11.2, real:11.8,
+        reliable:"Очень живучая 6-ст. АКПП, простая подвеска, высокая ликвидность.",
+        unreliable:"Хрупкий катализатор (риск попадания крошки в цилиндры); тонкое ЛКП.",
+        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 50–60 тыс. км","Регулировка зазоров клапанов — 90 тыс. км","Осмотр катализатора — каждые 50 тыс. км"],
+        checklist:["Эндоскопия цилиндров и катализатора","Проверка баз на такси/каршеринг","ЛКП и зазоры"]
+      },
+      {
+        id:"kia_rio_4_14_at", brand:"Kia", model:"Rio IV", origin:"foreign", years:"2017–2023",
+        engine:"1.4 MPI (G4LC)", hp:100, gearbox:"АКПП 6-ст.", stock:12.9, real:13.5,
+        reliable:"Свежая серия Kappa с гидрокомпенсаторами, экономичная и надёжная для города.",
+        unreliable:"Слабая тяга на трассе при полной загрузке; также следить за катализатором.",
+        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 50–60 тыс. км","Свечи — 30–40 тыс. км","Антифриз — 60 тыс. км"],
+        checklist:["Проверка на работу в такси","Состояние катализатора","Работа кондиционера"]
+      },
+      {
+        id:"hyundai_solaris_2_16_at", brand:"Hyundai", model:"Solaris II", origin:"foreign", years:"2017–2023",
+        engine:"1.6 MPI (G4FG)", hp:123, gearbox:"АКПП 6-ст.", stock:11.2, real:11.7,
+        reliable:"Один из самых беспроблемных городских автоматов в классе.",
+        unreliable:"Катализатор и риск задиров при плохом бензине, сколы на передней кромке крыши и капота.",
+        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 50–60 тыс. км","Регулировка клапанов — 90 тыс. км","Тормозная жидкость — 45 тыс. км"],
+        checklist:["Эндоскопия катализатора","Юридическая проверка и такси","Подвеска"]
+      },
+      {
+        id:"kia_cerato_4_20_at", brand:"Kia", model:"Cerato IV", origin:"foreign", years:"2018–2022",
+        engine:"2.0 MPI (G4NA)", hp:150, gearbox:"АКПП 6-ст.", stock:9.8, real:10.3,
+        reliable:"Комфортная и надёжная коробка передач, просторный салон.",
+        unreliable:"Мотор G4NA чувствителен к перегреву и состоянию катализатора — возможны задиры.",
+        intervals:["Масло ДВС — 6–7.5 тыс. км","ATF в АКПП — 50–60 тыс. км","Эндоскопия — каждые 50–60 тыс. км","Антифриз — 60 тыс. км"],
+        checklist:["Обязательная эндоскопия цилиндров","Проверка на холодный пуск","Тормозные диски"]
+      },
 
-      // --- TOYOTA / LEXUS ---
-      { id:"toyota_corolla_e160", brand:"Toyota", model:"Corolla (E160/E180)", origin:"foreign", years:"2013–2018", engine:"1.6 MPI", hp:122, gearbox:"Вариатор CVT / МКПП", stock:11.1, real:11.6, pro:false, gearboxNote:"Вариатор Aisin живучий при замене масла.", engineNote:"Неубиваемый 1ZR-FE.", checklist:["Задние тормоза","ЛКП","Рулевая рейка"] },
-      { id:"toyota_corolla_e210", brand:"Toyota", model:"Corolla (E210)", origin:"foreign", years:"2019–2023", engine:"1.6 / 1.8 Hybrid", hp:122, gearbox:"Вариатор CVT", stock:10.8, real:11.3, pro:true, gearboxNote:"С механической первой передачей очень надёжен.", engineNote:"Простая и экономичная силовая установка.", checklist:["Батарея (на гибриде)","ЛКП","Салон"] },
-      { id:"toyota_camry_50", brand:"Toyota", model:"Camry (XV50/XV55)", origin:"foreign", years:"2011–2018", engine:"2.5 / 3.5", hp:181, gearbox:"АКПП 6-ст. U760E", stock:9.0, real:9.5, pro:true, gearboxNote:"На 3.5 может перегреваться без доп. радиатора.", engineNote:"2.5 — эталон надёжности.", checklist:["Юридическая чистота","Потёртость сидений","Толщина ЛКП"] },
-      { id:"toyota_camry_70", brand:"Toyota", model:"Camry (XV70)", origin:"foreign", years:"2018–2023", engine:"2.5 / 3.5", hp:200, gearbox:"АКПП 6/8-ст.", stock:8.7, real:9.2, pro:true, gearboxNote:"Надёжные автоматы Aisin.", engineNote:"2.5 Dynamic Force экономичный и тяговитый.", checklist:["Проверить на юр. чистоту","Оптика и диски","Состояние ЛКП"] },
-      { id:"toyota_rav4_4", brand:"Toyota", model:"RAV4 (XA40)", origin:"foreign", years:"2013–2019", engine:"2.0 / 2.5", hp:180, gearbox:"CVT / АКПП 6-ст.", stock:9.4, real:10.0, pro:true, gearboxNote:"На 2.5 идёт классический автомат.", engineNote:"Очень высокий ресурс.", checklist:["Состояние рейки","Тормоза","Антикор"] },
-      { id:"toyota_rav4_5", brand:"Toyota", model:"RAV4 (XA50)", origin:"foreign", years:"2019–2024", engine:"2.0 / 2.5", hp:199, gearbox:"CVT / АКПП 8-ст.", stock:8.5, real:9.0, pro:true, gearboxNote:"8-ст. АКПП без проблем.", engineNote:"Надёжные атмосферники.", checklist:["Проверить импортные документы","ЛКП","Электроника"] },
-      { id:"toyota_lc200", brand:"Toyota", model:"Land Cruiser 200", origin:"foreign", years:"2007–2021", engine:"4.5 D-4D / 4.6", hp:249, gearbox:"АКПП 6-ст.", stock:8.9, real:9.4, pro:true, gearboxNote:"Очень крепкий автомат.", engineNote:"На дизеле следить за форсунками и расходом масла.", checklist:["Рама и VIN","Юр. чистота","Тормозная система"] },
-      { id:"toyota_prado_150", brand:"Toyota", model:"LC Prado 150", origin:"foreign", years:"2009–2023", engine:"2.8 D / 4.0", hp:200, gearbox:"АКПП 6-ст.", stock:9.9, real:10.5, pro:true, gearboxNote:"Неубиваемая коробка.", engineNote:"4.0 бензин самый беспроблемный.", checklist:["Состояние рамы","KDSS","Форсунки"] },
-      { id:"lexus_es_7", brand:"Lexus", model:"ES (XV70)", origin:"foreign", years:"2018–2023", engine:"2.5 / 3.5", hp:200, gearbox:"АКПП 8-ст.", stock:8.9, real:9.3, pro:true, gearboxNote:"Комфортный и надёжный.", engineNote:"Очень ресурсные моторы.", checklist:["История обслуживания","Салон","ЛКП"] },
-      { id:"lexus_rx_4", brand:"Lexus", model:"RX (AL20)", origin:"foreign", years:"2015–2022", engine:"2.0T / 3.5", hp:238, gearbox:"АКПП 6/8-ст.", stock:8.2, real:8.7, pro:true, gearboxNote:"Плавные и живучие.", engineNote:"3.5 V6 — отличный ресурс.", checklist:["Угнанная база","Адаптивная подвеска","Кузов"] },
+      // --- TOYOTA / MAZDA ---
+      {
+        id:"toyota_camry_70_25_at", brand:"Toyota", model:"Camry (XV70)", origin:"foreign", years:"2018–2023",
+        engine:"2.5 (2AR-FE)", hp:181, gearbox:"АКПП 6-ст. U760E", stock:9.9, real:10.3,
+        reliable:"Эталон надёжности и ликвидности, проверенный атмосферник и автомат.",
+        unreliable:"Слабая шумоизоляция, мягкое ЛКП, высокий риск угона.",
+        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 50–60 тыс. км","Тормозная жидкость — 40 тыс. км","Антифриз — 80 тыс. км"],
+        checklist:["Юридическая проверка (ВИН/дубликаты)","Толщина ЛКП","Состояние салона на реальный пробег"]
+      },
+      {
+        id:"mazda_cx5_25_at", brand:"Mazda", model:"CX-5 (KF)", origin:"foreign", years:"2017–2024",
+        engine:"2.5 SkyActiv", hp:194, gearbox:"АКПП 6-ст. SkyActiv-Drive", stock:9.0, real:9.4,
+        reliable:"Отличный автомат, ресурсный атмосферник, точная управляемость.",
+        unreliable:"Тонкое ЛКП, встречаются отказы моторчиков складывания зеркал и быстрый износ тормозных дисков.",
+        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 50–60 тыс. км","Масло в раздатке/редукторе — 45–50 тыс. км","Свечи иридий — 80–100 тыс. км"],
+        checklist:["Работа складывания зеркал","ЛКП капота и крыши","Осмотр полного привода"]
+      },
 
       // --- BMW ---
-      { id:"bmw_3_f30", brand:"BMW", model:"3 Series (F30)", origin:"foreign", years:"2012–2019", engine:"2.0 (B48 / N20)", hp:184, gearbox:"ZF 8HP", stock:7.2, real:7.5, pro:true, gearboxNote:"ZF 8HP одна из лучших АКПП в мире.", engineNote:"B48 гораздо надёжнее N20.", checklist:["Цепи ГРМ","Течи теплообменника","История ДТП"] },
-      { id:"bmw_3_g20", brand:"BMW", model:"3 Series (G20)", origin:"foreign", years:"2019–2024", engine:"2.0 (B48 / B47)", hp:184, gearbox:"ZF 8HP", stock:7.1, real:7.4, pro:true, gearboxNote:"Менять масло раз в 60 тыс.", engineNote:"Очень удачные двигатели B-серии.", checklist:["Лазерная оптика","Пластик охлаждения","Компьютерная диагностика"] },
-      { id:"bmw_5_f10", brand:"BMW", model:"5 Series (F10)", origin:"foreign", years:"2010–2017", engine:"2.0D / 3.0D", hp:249, gearbox:"ZF 8HP", stock:6.2, real:6.5, pro:true, gearboxNote:"Надёжная коробка.", engineNote:"N57/B57 дизель — следить за цепями и вкладышами.", checklist:["Кузов и силовая структура","Пневма/рейка","Сажевый фильтр"] },
-      { id:"bmw_5_g30", brand:"BMW", model:"5 Series (G30)", origin:"foreign", years:"2017–2023", engine:"2.0 / 3.0D (B57)", hp:249, gearbox:"ZF 8HP", stock:5.7, real:6.0, pro:true, gearboxNote:"Идеальная работа с мотором.", engineNote:"B57 3.0D — один из лучших дизелей.", checklist:["Пневмобаллоны","Жалюзи радиатора","История ТО"] },
-      { id:"bmw_x3_g01", brand:"BMW", model:"X3 (G01)", origin:"foreign", years:"2017–2024", engine:"2.0D / 3.0D", hp:249, gearbox:"ZF 8HP", stock:5.8, real:6.1, pro:true, gearboxNote:"Менять масло и в раздатке.", engineNote:"Отличный ресурс B-серии.", checklist:["Шина xDrive","ЛКП","Электроника"] },
-      { id:"bmw_x5_f15", brand:"BMW", model:"X5 (F15)", origin:"foreign", years:"2013–2018", engine:"3.0D (N57)", hp:249, gearbox:"ZF 8HP", stock:6.8, real:7.2, pro:true, gearboxNote:"Без слабых мест.", engineNote:"Проверять давление масла и цепи.", checklist:["Задняя пневма","Рейка","Антиугон/документы"] },
-      { id:"bmw_x5_g05", brand:"BMW", model:"X5 (G05)", origin:"foreign", years:"2018–2024", engine:"3.0D (B57)", hp:249, gearbox:"ZF 8HP", stock:6.5, real:6.9, pro:true, gearboxNote:"Максимальная надёжность.", engineNote:"Своевременная замена масла раз в 8 тыс.", checklist:["Пневмоподвеска","Оптика Laser","Диагностика блоков"] },
+      {
+        id:"bmw_3_g20_20d_zf", brand:"BMW", model:"3 Series (G20)", origin:"foreign", years:"2019–2024",
+        engine:"2.0D (B47)", hp:190, gearbox:"АКПП 8-ст. ZF 8HP", stock:6.8, real:7.1,
+        reliable:"Очень экономичный и ресурсный дизель B47 + лучшая в классе коробка ZF 8HP.",
+        unreliable:"Со временем требуют внимания пластиковые элементы охлаждения и система EGR.",
+        intervals:["Масло ДВС — 7–8 тыс. км","Масло в ZF 8HP — 60 тыс. км","Топливный фильтр — 20–30 тыс. км","Чистка впуска/EGR — 80–100 тыс. км"],
+        checklist:["Проверка пробега по всем блокам","Осмотр впуска и течей","Оптика и ассистенты"]
+      },
+      {
+        id:"bmw_x5_g05_30d_zf", brand:"BMW", model:"X5 (G05)", origin:"foreign", years:"2018–2024",
+        engine:"3.0D (B57)", hp:249, gearbox:"АКПП 8-ст. ZF 8HP", stock:6.5, real:6.9,
+        reliable:"Один из самых удачных современных дизелей, отличная динамика и надёжность ZF.",
+        unreliable:"Дорогие элементы подвески и оптики; важна чистота впуска.",
+        intervals:["Масло ДВС — 7–8 тыс. км","Масло в ZF 8HP — 60 тыс. км","Масло в раздатке xDrive — 50 тыс. км","Топливный фильтр — 20 тыс. км"],
+        checklist:["Пневмоподвеска","История ТО и пробег по блокам","Диагностика раздатки"]
+      },
 
-      // --- MERCEDES-BENZ ---
-      { id:"mb_c_w205", brand:"Mercedes-Benz", model:"C-Class (W205)", origin:"foreign", years:"2014–2021", engine:"1.6 / 2.0T", hp:184, gearbox:"7G / 9G-Tronic", stock:7.3, real:7.8, pro:true, gearboxNote:"9G-Tronic плавный и крепкий.", engineNote:"На M274 проверять термостат и муфты.", checklist:["Сброс пробега","Коробас на пинки","Подвеска"] },
-      { id:"mb_e_w212", brand:"Mercedes-Benz", model:"E-Class (W212)", origin:"foreign", years:"2009–2016", engine:"2.0T / 2.2D", hp:184, gearbox:"7G-Tronic", stock:7.9, real:8.4, pro:true, gearboxNote:"Менять масло раз в 50–60 тыс.", engineNote:"На M271 смотреть звёзды ГРМ.", checklist:["Работа в такси","Задний подрамник","Электроника"] },
-      { id:"mb_e_w213", brand:"Mercedes-Benz", model:"E-Class (W213)", origin:"foreign", years:"2016–2023", engine:"2.0T / 2.0D", hp:194, gearbox:"9G-Tronic", stock:7.3, real:7.7, pro:true, gearboxNote:"Очень ресурсная трансмиссия.", engineNote:"OM654 дизель экономичен, следить за AdBlue.", checklist:["Рокера на дизелях","Пневма","Замер ЛКП"] },
-      { id:"mb_glc_x253", brand:"Mercedes-Benz", model:"GLC (X253)", origin:"foreign", years:"2015–2022", engine:"2.0T / 2.2D", hp:197, gearbox:"9G-Tronic", stock:7.9, real:8.3, pro:true, gearboxNote:"Хороший автомат.", engineNote:"M274/OM651 проверенные.", checklist:["Течи спереди","Тормоза","Состояние салона"] },
-      { id:"mb_gle_w166", brand:"Mercedes-Benz", model:"GLE (W166)", origin:"foreign", years:"2015–2019", engine:"3.0D (OM642)", hp:249, gearbox:"9G-Tronic", stock:7.1, real:7.6, pro:true, gearboxNote:"Очень надёжная.", engineNote:"Следить за теплообменником в развале.", checklist:["Пневмоподвеска","Доводчики","Сажевый фильтр"] },
-
-      // --- AUDI ---
-      { id:"audi_a3_8v", brand:"Audi", model:"A3 (8V)", origin:"foreign", years:"2012–2020", engine:"1.4 TFSI", hp:150, gearbox:"S-Tronic DQ200", stock:8.2, real:8.6, pro:false, gearboxNote:"Диагностика сцеплений обязательна.", engineNote:"CZDA надёжен.", checklist:["Кузов","Ошибки DSG","Подвеска"] },
-      { id:"audi_a4_b9", brand:"Audi", model:"A4 (B9)", origin:"foreign", years:"2015–2023", engine:"2.0 TFSI", hp:190, gearbox:"S-Tronic DL382", stock:7.3, real:7.7, pro:true, gearboxNote:"Мокрое сцепление, крепкая.", engineNote:"Ездит отлично, следить за термостатом.", checklist:["История обслуживания","Адаптация коробки","ЛКП"] },
-      { id:"audi_a6_c7", brand:"Audi", model:"A6 (C7)", origin:"foreign", years:"2011–2018", engine:"2.0 TFSI / 3.0 TDI", hp:245, gearbox:"S-Tronic DL501", stock:6.1, real:6.5, pro:true, gearboxNote:"Проверять мехатроник и платы.", engineNote:"3.0 TDI отличный, смотреть цепи.", checklist:["Форсунки","ЛКП алюминия","Полный привод"] },
-      { id:"audi_a6_c8", brand:"Audi", model:"A6 (C8)", origin:"foreign", years:"2018–2024", engine:"2.0 / 3.0 TDI", hp:249, gearbox:"S-Tronic / ZF 8HP", stock:5.7, real:6.1, pro:true, gearboxNote:"Коробки живучие.", engineNote:"Мягкий гибрид — проверять генератор.", checklist:["Ошибки 48V","Пневма","Матричные фары"] },
-      { id:"audi_q5_fy", brand:"Audi", model:"Q5 (FY)", origin:"foreign", years:"2017–2024", engine:"2.0 TFSI", hp:249, gearbox:"S-Tronic DL382", stock:6.3, real:6.7, pro:true, gearboxNote:"Менять масло раз в 60 тыс.", engineNote:"Проверенный EA888 gen3b.", checklist:["Quattro Ultra","Оптика","Кузов"] },
-      { id:"audi_q7_4m", brand:"Audi", model:"Q7 (4M)", origin:"foreign", years:"2015–2024", engine:"3.0 TDI", hp:249, gearbox:"ZF 8HP", stock:6.9, real:7.3, pro:true, gearboxNote:"Эталонный автомат.", engineNote:"Смотреть распредвалы на ранних версиях.", checklist:["Пневма","Задняя подрулька","Шум в моторе"] },
-
-      // --- MAZDA / HONDA / NISSAN / MITSUBISHI / SUBARU ---
-      { id:"mazda_3_bm", brand:"Mazda", model:"3 (BM/BN)", origin:"foreign", years:"2013–2019", engine:"1.6 / 2.0 SkyActiv", hp:150, gearbox:"АКПП 6-ст.", stock:8.9, real:9.3, pro:true, gearboxNote:"SkyActiv-Drive надёжный, проверять плавность блокировки.", engineNote:"Высокая степень сжатия — важен хороший бензин.", checklist:["Осмотр арок и днища","Проверка фаз и ошибок","Состояние тормозов"] },
-      { id:"mazda_6_gj", brand:"Mazda", model:"6 (GJ/GL)", origin:"foreign", years:"2012–2022", engine:"2.0 / 2.5 SkyActiv", hp:194, gearbox:"АКПП 6-ст.", stock:8.2, real:8.6, pro:true, gearboxNote:"Одна из самых надёжных АКПП.", engineNote:"Ресурс за 300+ тыс. км.", checklist:["Слабое ЛКП","Скрипы зеркал","Тормозные диски"] },
-      { id:"mazda_cx5_kf", brand:"Mazda", model:"CX-5 (KF)", origin:"foreign", years:"2017–2024", engine:"2.0 / 2.5 SkyActiv", hp:194, gearbox:"АКПП 6-ст.", stock:9.0, real:9.4, pro:true, gearboxNote:"Без проблем.", engineNote:"Экономичные и надёжные.", checklist:["Зеркала на складывание","ЛКП","Полный привод"] },
-      { id:"honda_civic_10", brand:"Honda", model:"Civic X", origin:"foreign", years:"2016–2021", engine:"1.5 Turbo", hp:182, gearbox:"Вариатор CVT", stock:7.5, real:8.0, pro:true, gearboxNote:"Хорошо переваривает момент при спокойной езде.", engineNote:"Следить за разжижением масла бензином.", checklist:["Импортные аукционы","Подвеска","Электроника"] },
-      { id:"honda_accord_9", brand:"Honda", model:"Accord IX", origin:"foreign", years:"2013–2017", engine:"2.4 i-VTEC", hp:180, gearbox:"АКПП 5-ст.", stock:9.8, real:10.3, pro:true, gearboxNote:"Неубиваемый автомат.", engineNote:"Проверять распредвалы.", checklist:["Вибрация на 2.4","Тормоза","ЛКП"] },
-      { id:"honda_crv_5", brand:"Honda", model:"CR-V V", origin:"foreign", years:"2017–2022", engine:"2.0 / 2.4", hp:186, gearbox:"Вариатор CVT", stock:10.2, real:10.7, pro:true, gearboxNote:"Живучий вариатор Honda.", engineNote:"Очень надёжные атмосферники.", checklist:["Кузов и зазоры","Антикор","История ТО"] },
-      { id:"nissan_qashqai_j11", brand:"Nissan", model:"Qashqai (J11)", origin:"foreign", years:"2014–2021", engine:"2.0 MPI", hp:144, gearbox:"Вариатор Jatco", stock:10.5, real:11.1, pro:false, gearboxNote:"Обязательно читать ошибки и давление вариатора.", engineNote:"MR20DD надёжный, но следить за свечами.", checklist:["Диагностика CVT","Задние сайлентблоки","ЛКП"] },
-      { id:"nissan_xtrail_t32", brand:"Nissan", model:"X-Trail (T32)", origin:"foreign", years:"2014–2022", engine:"2.0 / 2.5 MPI", hp:171, gearbox:"Вариатор Jatco", stock:10.5, real:11.2, pro:false, gearboxNote:"Менять масло раз в 40 тыс., не буксовать.", engineNote:"Простой и проверенный.", checklist:["Стружка в поддоне CVT","Ходовая","Багажник"] },
-      { id:"nissan_almera_g15", brand:"Nissan", model:"Almera (G15)", origin:"foreign", years:"2013–2018", engine:"1.6 (K4M)", hp:102, gearbox:"МКПП / АКПП DP2", stock:12.7, real:13.4, pro:false, gearboxNote:"АКПП DP2 требует регулярной замены масла.", engineNote:"Неубиваемый K4M.", checklist:["Проверка на такси","Пороги","Салон"] },
-      { id:"mitsu_outlander_3", brand:"Mitsubishi", model:"Outlander III", origin:"foreign", years:"2012–2022", engine:"2.0 / 2.4", hp:167, gearbox:"Вариатор Jatco", stock:10.5, real:11.1, pro:false, gearboxNote:"Проверить счётчик старения масла CVT.", engineNote:"Очень ресурсные моторы.", checklist:["Антикор днища","Тормоза","Дверь багажника"] },
-      { id:"mitsu_lancer_10", brand:"Mitsubishi", model:"Lancer X", origin:"foreign", years:"2007–2017", engine:"1.6 / 1.8 / 2.0", hp:143, gearbox:"МКПП / CVT", stock:10.5, real:11.1, pro:false, gearboxNote:"На старых пробегах CVT требует внимания.", engineNote:"Проверять масложор.", checklist:["Задние арки","Битая геометрия","Сцепа/CVT"] },
-      { id:"subaru_forester_sk", brand:"Subaru", model:"Forester (SK)", origin:"foreign", years:"2018–2024", engine:"2.0 / 2.5", hp:185, gearbox:"Lineartronic CVT", stock:9.5, real:10.0, pro:true, gearboxNote:"Хороший цепной вариатор.", engineNote:"Проверять течи масла и радиатор.", checklist:["Полный привод","EyeSight","ЛКП"] },
-
-      // --- RENAULT / FORD / CHEVROLET / OPEL / PEUGEOT ---
-      { id:"renault_logan_2", brand:"Renault", model:"Logan II", origin:"foreign", years:"2014–2022", engine:"1.6 (8v/16v)", hp:102, gearbox:"МКПП / АКПП DP2", stock:11.7, real:12.3, pro:false, gearboxNote:"МКПП вечная.", engineNote:"Один из самых выносливых моторов.", checklist:["Работа в такси","Скрученный пробег","Подвеска"] },
-      { id:"renault_duster_1", brand:"Renault", model:"Duster I", origin:"foreign", years:"2011–2021", engine:"1.6 / 2.0 / 1.5 dCi", hp:143, gearbox:"МКПП / АКПП", stock:10.3, real:11.0, pro:false, gearboxNote:"6-ст. МКПП с короткой 1-й отлична для бездорожья.", engineNote:"2.0 F4R и 1.5 dCi очень надёжны.", checklist:["Антикор и сколы","Кардан","Топливная на дизеле"] },
-      { id:"renault_duster_2", brand:"Renault", model:"Duster II", origin:"foreign", years:"2021–2022", engine:"1.6 / 2.0 / 1.3T", hp:150, gearbox:"МКПП / CVT", stock:10.4, real:10.9, pro:false, gearboxNote:"1.3T на вариаторе едет очень бодро.", engineNote:"Совместный мотор с Mercedes.", checklist:["ЛКП","Полный привод","Электроника"] },
-      { id:"renault_kaptur", brand:"Renault", model:"Kaptur", origin:"foreign", years:"2016–2022", engine:"1.6 / 2.0 / 1.3T", hp:150, gearbox:"МКПП / АКПП / CVT", stock:10.1, real:10.7, pro:false, gearboxNote:"С 2.0 идёт старый DP8, 1.3T с CVT.", engineNote:"Следить за ремнём ГРМ на 2.0.", checklist:["Салон и пластик","Кузов","Ходовая"] },
-      { id:"renault_arkana", brand:"Renault", model:"Arkana", origin:"foreign", years:"2019–2022", engine:"1.6 / 1.3T", hp:150, gearbox:"МКПП / CVT", stock:10.2, real:10.7, pro:false, gearboxNote:"Своевременная замена масла CVT.", engineNote:"1.3T TCe бодрый и ресурсный.", checklist:["Подвеска","Стыки кузова","Мультимедиа"] },
-      { id:"ford_focus_3", brand:"Ford", model:"Focus III", origin:"foreign", years:"2011–2019", engine:"1.6 / 1.5 EcoBoost", hp:125, gearbox:"PowerShift / МКПП / АКПП", stock:11.0, real:11.6, pro:false, gearboxNote:"Робот PowerShift — проверять сцепление и TCM.", engineNote:"1.6 Ti-VCT надёжный.", checklist:["Рейка","Подвеска","Сцепления PS"] },
-      { id:"ford_mondeo_5", brand:"Ford", model:"Mondeo V", origin:"foreign", years:"2015–2020", engine:"2.5 / 2.0 EcoBoost", hp:149, gearbox:"АКПП 6-ст. 6F35", stock:10.3, real:10.8, pro:true, gearboxNote:"Менять масло раз в 40 тыс.", engineNote:"2.5 Duratec очень ресурсный.", checklist:["Тормоза","Антикор","История ТО"] },
-      { id:"ford_kuga_2", brand:"Ford", model:"Kuga II", origin:"foreign", years:"2013–2019", engine:"2.5 / 1.5 EcoBoost", hp:150, gearbox:"АКПП 6-ст. 6F35", stock:10.8, real:11.4, pro:false, gearboxNote:"Классический автомат.", engineNote:"2.5 намного надёжнее турбо.", checklist:["Подогрев лобового","Полный привод","ЛКП"] },
-      { id:"chevrolet_cruze", brand:"Chevrolet", model:"Cruze", origin:"foreign", years:"2009–2015", engine:"1.6 / 1.8", hp:141, gearbox:"МКПП / АКПП 6T30", stock:10.8, real:11.5, pro:false, gearboxNote:"АКПП 6T30 слаба на перегревы.", engineNote:"Течи теплообменника и фазорегуляторы.", checklist:["Состояние масла АКПП","Система охлаждения","Электрика"] },
-      { id:"chevrolet_niva", brand:"Chevrolet", model:"Niva", origin:"foreign", years:"2002–2020", engine:"1.7", hp:80, gearbox:"МКПП 5-ст. + раздатка", stock:19.0, real:20.0, pro:false, gearboxNote:"Вибрации и люфты проверять на ходу.", engineNote:"Простая и дешёвая.", checklist:["Коррозия","Раздатка и карданы","Тормоза"] },
-      { id:"opel_astra_j", brand:"Opel", model:"Astra J", origin:"foreign", years:"2009–2015", engine:"1.6 / 1.4T", hp:140, gearbox:"МКПП / АКПП 6T40", stock:10.2, real:10.8, pro:false, gearboxNote:"Следить за температурой АКПП.", engineNote:"Теплообменник, мембрана КВКГ.", checklist:["Помпа и бачок ОЖ","Коробка на горячую","ЛКП"] },
-      { id:"peugeot_408", brand:"Peugeot", model:"408", origin:"foreign", years:"2012–2021", engine:"1.6 / 1.6 HDi", hp:115, gearbox:"МКПП / АКПП Aisin", stock:11.2, real:11.8, pro:false, gearboxNote:"С Aisin 6-ст. и дизелем 1.6 HDi отличный вариант.", engineNote:"А вот бензин EP6 требует внимания.", checklist:["Топливная система","Подвеска","ЛКП"] },
-
-      // --- КИТАЙСКИЕ (CHANGAN, GEELY, HAVAL, CHERY, OMODA, EXEED, TANK) ---
-      { id:"geely_coolray", brand:"Geely", model:"Coolray", origin:"foreign", years:"2020–н.в.", engine:"1.5 Turbo", hp:147, gearbox:"7DCT (мокрая)", stock:8.4, real:8.6, pro:true, gearboxNote:"Быстрый и живучий робот.", engineNote:"Вибрации 3-цилиндрового мотора — норма.", checklist:["ЛКП и антикор","Задние рычаги","Мультимедиа"] },
-      { id:"geely_atlas_pro", brand:"Geely", model:"Atlas Pro", origin:"foreign", years:"2021–н.в.", engine:"1.5T (48V)", hp:177, gearbox:"7DCT / АКПП 6-ст.", stock:9.9, real:10.3, pro:true, gearboxNote:"На переднем приводе идёт классический автомат.", engineNote:"Бодрый, следить за 48V системой.", checklist:["Антикор днища","Электрика","Панорама"] },
-      { id:"geely_monjaro", brand:"Geely", model:"Monjaro", origin:"foreign", years:"2022–н.в.", engine:"2.0 Turbo", hp:238, gearbox:"АКПП 8-ст. Aisin", stock:7.7, real:8.1, pro:true, gearboxNote:"Эталонный японский автомат.", engineNote:"Мотор Volvo JLH-4G20TDB — очень крепкий.", checklist:["Официальный или ПИ","Русификация","ЛКП"] },
-      { id:"geely_tugella", brand:"Geely", model:"Tugella", origin:"foreign", years:"2020–2024", engine:"2.0 Turbo", hp:238, gearbox:"АКПП 8-ст. Aisin", stock:6.9, real:7.2, pro:true, gearboxNote:"Очень динамичная и надёжная связка.", engineNote:"Тот же мотор, что и в Monjaro.", checklist:["Сход-развал","Тормоза","Антикор"] },
-      { id:"haval_jolion", brand:"Haval", model:"Jolion", origin:"foreign", years:"2021–н.в.", engine:"1.5 Turbo", hp:150, gearbox:"7DCT", stock:9.8, real:10.2, pro:false, gearboxNote:"Менять масло в роботе раз в 50 тыс.", engineNote:"Хорошая тяга, проверенный мотор.", checklist:["Осмотр ЛКП и сколов","Зазоры кузова","Климат"] },
-      { id:"haval_f7", brand:"Haval", model:"F7 / F7x", origin:"foreign", years:"2019–н.в.", engine:"1.5T / 2.0T", hp:190, gearbox:"7DCT", stock:9.0, real:9.5, pro:true, gearboxNote:"Были обновления ПО робота — проверить.", engineNote:"2.0T гораздо интереснее 1.5T.", checklist:["Антикор крыши","ЛКП","Панорама"] },
-      { id:"haval_dargo", brand:"Haval", model:"Dargo", origin:"foreign", years:"2022–н.в.", engine:"2.0 Turbo", hp:192, gearbox:"7DCT", stock:9.0, real:9.5, pro:true, gearboxNote:"Хорош для лёгкого бездорожья.", engineNote:"Новый GW4N20, следить за бензином.", checklist:["Подвеска","Антикор","История ТО"] },
-      { id:"chery_tiggo_4_pro", brand:"Chery", model:"Tiggo 4 Pro", origin:"foreign", years:"2022–н.в.", engine:"1.5 / 1.5T", hp:147, gearbox:"Вариатор CVT", stock:9.7, real:10.3, pro:false, gearboxNote:"Плавный городской вариатор.", engineNote:"Надёжный чугунный блок.", checklist:["Проверка на такси","Подвеска","ЛКП"] },
-      { id:"chery_tiggo_7_pro", brand:"Chery", model:"Tiggo 7 Pro / Max", origin:"foreign", years:"2020–н.в.", engine:"1.5T / 1.6T", hp:150, gearbox:"CVT / 7DCT", stock:9.7, real:10.2, pro:false, gearboxNote:"На 1.6T идёт шустрый робот 7DCT.", engineNote:"Хороший ресурс при ТО раз в 7–10 тыс.", checklist:["Электрика","Панорама","Антикор"] },
-      { id:"chery_tiggo_8_pro", brand:"Chery", model:"Tiggo 8 Pro / Max", origin:"foreign", years:"2021–н.в.", engine:"1.6T / 2.0T", hp:197, gearbox:"7DCT", stock:8.4, real:8.9, pro:true, gearboxNote:"Проверенная мокрая коробка.", engineNote:"2.0T отлично тянет тяжёлый кузов.", checklist:["Полный привод","Третий ряд","Мультимедиа"] },
-      { id:"omoda_c5", brand:"Omoda", model:"C5", origin:"foreign", years:"2022–н.в.", engine:"1.5T / 1.6T", hp:150, gearbox:"CVT / 7DCT", stock:9.9, real:10.4, pro:false, gearboxNote:"Хорош для города.", engineNote:"Надёжные агрегаты Chery.", checklist:["Антикор","Работа электроники","ЛКП"] },
-      { id:"exeed_txl", brand:"Exeed", model:"TXL", origin:"foreign", years:"2021–н.в.", engine:"1.6T / 2.0T", hp:197, gearbox:"7DCT / АКПП 8-ст.", stock:8.7, real:9.1, pro:true, gearboxNote:"На рестайлинге с 2.0T появился автомат.", engineNote:"Высокая отдача и плавность.", checklist:["Подогревы","Антикор","Тормоза"] },
-      { id:"changan_uni_v", brand:"Changan", model:"UNI-V", origin:"foreign", years:"2022–н.в.", engine:"1.5 Turbo", hp:181, gearbox:"7DCT", stock:7.1, real:7.5, pro:true, gearboxNote:"Очень бодрый робот.", engineNote:"Сильная динамика для класса.", checklist:["Выдвижные ручки","Спойлер","ЛКП"] },
-      { id:"changan_cs55_plus", brand:"Changan", model:"CS55 Plus / UNI-S", origin:"foreign", years:"2022–н.в.", engine:"1.5 Turbo", hp:181, gearbox:"7DCT", stock:8.1, real:8.6, pro:false, gearboxNote:"Хорошо настроенная трансмиссия.", engineNote:"Проверенный Blue Core.", checklist:["Антикор","ЛКП","Шумка"] },
-      { id:"tank_300", brand:"Tank", model:"300", origin:"foreign", years:"2023–н.в.", engine:"2.0 Turbo", hp:220, gearbox:"АКПП 8-ст. ZF", stock:10.6, real:11.0, pro:true, gearboxNote:"Отличный автомат ZF.", engineNote:"Тяговитый рамный внедорожник.", checklist:["Блокировки","Рама и антикор","Электроника"] },
-      { id:"tank_500", brand:"Tank", model:"500", origin:"foreign", years:"2023–н.в.", engine:"3.0 V6 Turbo", hp:299, gearbox:"АКПП 9-ст.", stock:9.6, real:10.0, pro:true, gearboxNote:"Собственная крепкая трансмиссия.", engineNote:"Мощный V6, комфортный на трассе.", checklist:["Пневма/подвеска","Антикор","Доводчики"] }
+      // --- CHINESE ---
+      {
+        id:"geely_monjaro_20t_at", brand:"Geely", model:"Monjaro", origin:"foreign", years:"2022–н.в.",
+        engine:"2.0T (JLH-4G20TDB)", hp:238, gearbox:"АКПП 8-ст. Aisin", stock:7.7, real:8.1,
+        reliable:"Классический японский автомат Aisin 8-ст., мотор на базе Volvo, богатая комплектация.",
+        unreliable:"Строгие требования к 95–98 бензину; нюансы с гарантией на авто по параллельному импорту.",
+        intervals:["Масло ДВС — 7–8 тыс. км","ATF в Aisin — 50–60 тыс. км","Масло в Haldex — 40–50 тыс. км","Свечи — 40 тыс. км"],
+        checklist:["Официальная поставка или ПИ","Русификация мультимедиа","Проверка ЛКП"]
+      },
+      {
+        id:"haval_jolion_15t_dct", brand:"Haval", model:"Jolion", origin:"foreign", years:"2021–н.в.",
+        engine:"1.5T (GW4G15K)", hp:150, gearbox:"7DCT (мокрый робот)", stock:9.8, real:10.3,
+        reliable:"Хорошая адаптация к РФ, надёжный чугунный блок, мокрый робот.",
+        unreliable:"Возможны задумчивость робота на старте и сколы/рыжики при отсутствии антикора.",
+        intervals:["Масло ДВС — 7–8 тыс. км","Масло в 7DCT — 50 тыс. км","Антифриз — 60 тыс. км","Свечи — 30–40 тыс. км"],
+        checklist:["Проверка ЛКП и антикора","Плавность робота в пробке","Работа климат-контроля"]
+      }
     ];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || { id: ADMIN_ID, first_name: "User", username: "local" };
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || { id: ADMIN_ID, first_name: "Admin", username: "admin" };
     const isAdmin = Number(tgUser.id) === ADMIN_ID;
 
     let state = {
       cars: [...SEED_CARS],
+      promos: {},
+      users: {},
+      requests: {},
       origin: "all",
       query: "",
       proUntil: 0
@@ -315,15 +420,11 @@
     const $ = (id) => document.getElementById(id);
     const isPro = () => Date.now() < Number(state.proUntil || 0);
 
-    function renderPlanBadge() {
-      const el = $("planBadge");
-      if (isPro() || isAdmin) {
-        el.textContent = isAdmin ? "ADMIN / PRO" : "PRO";
-        el.className = "badge pro";
-      } else {
-        el.textContent = "FREE";
-        el.className = "badge";
-      }
+    function readLS(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    }
+    function writeLS(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
 
     async function fbGet(path) {
@@ -335,13 +436,40 @@
     }
 
     async function fbPut(path, data) {
-      const r = await fetch(`${DB_BASE}/${path}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!r.ok) throw new Error("Firebase write failed");
-      return await r.json();
+      try {
+        const r = await fetch(`${DB_BASE}/${path}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        return r.ok;
+      } catch { return false; }
+    }
+
+    async function fbDelete(path) {
+      try {
+        const r = await fetch(`${DB_BASE}/${path}.json`, { method: "DELETE" });
+        return r.ok;
+      } catch { return false; }
+    }
+
+    function fmtDate(ts) {
+      if (!ts || Number(ts) <= Date.now()) return "нет";
+      return new Date(Number(ts)).toLocaleDateString("ru-RU");
+    }
+
+    function renderPlanBadge() {
+      const el = $("planBadge");
+      if (isPro() || isAdmin) {
+        el.textContent = isAdmin ? "ADMIN / PRO" : "PRO";
+        el.className = "badge pro";
+      } else {
+        el.textContent = "FREE";
+        el.className = "badge";
+      }
+      $("proStatusText").textContent = isAdmin
+        ? "У вас полный доступ администратора."
+        : (isPro() ? `PRO активен до ${fmtDate(state.proUntil)}` : "Тариф FREE: базовая информация открыта, PRO-разборы закрыты.");
     }
 
     function mergeCars(remoteCars) {
@@ -362,13 +490,13 @@
         return okOrigin && (!q || hay.includes(q));
       });
 
-      $("statusLine").textContent = `В каталоге: ${items.length} авто`;
+      $("statusLine").textContent = `Комплектаций в базе: ${items.length}`;
       const list = $("carList");
       list.innerHTML = items.map(c => `
         <div class="card" data-id="${c.id}">
           <div class="row">
             <div class="title">${c.brand} ${c.model}</div>
-            ${c.pro ? '<span class="pro-lock">PRO</span>' : ''}
+            <span class="tag-pro">+ PRO</span>
           </div>
           <div class="sub">${c.years} • ${c.engine} • ${c.hp} л.с.</div>
           <div class="stats">
@@ -387,7 +515,7 @@
       const car = state.cars.find(c => c.id === id);
       if (!car) return;
 
-      const locked = car.pro && !isPro() && !isAdmin;
+      const hasPro = isPro() || isAdmin;
       $("detailContent").innerHTML = `
         <div class="section">
           <div class="row">
@@ -400,17 +528,33 @@
             <span class="pill">Реал 0–100: ${car.real}с</span>
           </div>
         </div>
-        ${locked ? `
+
+        <div class="section">
+          <h3><span class="tag-ok">Что надёжно (бесплатно)</span></h3>
+          <div class="sub" style="color:#e2e8f0;">${car.reliable || "—"}</div>
+        </div>
+
+        ${hasPro ? `
           <div class="section">
-            <h3>PRO-разбор закрыт</h3>
-            <div class="sub">Активируйте промокод во вкладке «Профиль», чтобы открыть разбор КПП, мотора и чек-лист.</div>
+            <h3><span class="tag-bad">Что ненадёжно / слабые места (PRO)</span></h3>
+            <div class="sub" style="color:#e2e8f0;">${car.unreliable || "—"}</div>
+          </div>
+          <div class="section">
+            <h3>Регламент замен по пробегу (PRO)</h3>
+            <ul>${(car.intervals || []).map(x => `<li>${x}</li>`).join("")}</ul>
+          </div>
+          <div class="section">
+            <h3>Чек-лист осмотра (PRO)</h3>
+            <ul>${(car.checklist || []).map(x => `<li>${x}</li>`).join("")}</ul>
           </div>
         ` : `
-          <div class="section"><h3>Коробка передач</h3><div class="sub">${car.gearboxNote || "—"}</div></div>
-          <div class="section"><h3>Двигатель</h3><div class="sub">${car.engineNote || "—"}</div></div>
           <div class="section">
-            <h3>Чек-лист осмотра</h3>
-            <ul>${(car.checklist || []).map(x => `<li>${x}</li>`).join("")}</ul>
+            <div class="row">
+              <h3 style="margin:0;">Дополнительный разбор (PRO)</h3>
+              <span class="tag-pro">ЗАКРЫТО</span>
+            </div>
+            <div class="sub">В PRO-версии для этой комплектации доступны: слабые места и поломки, регламент замен по пробегу и чек-лист осмотра. Активируйте промокод во вкладке «Профиль».</div>
+            <button class="btn green" onclick="switchTab('profile')">Перейти к активации PRO</button>
           </div>
         `}
       `;
@@ -426,6 +570,109 @@
       });
     }
 
+    async function loadAdminData() {
+      const [remotePromos, remoteUsers, remoteReqs] = await Promise.all([
+        fbGet("promos"), fbGet("users"), fbGet("requests")
+      ]);
+      const localPromos = readLS(LS_PROMOS, {});
+      const localUsers = readLS(LS_USERS, {});
+
+      state.promos = { ...localPromos, ...(remotePromos || {}) };
+      state.users = { ...localUsers, ...(remoteUsers || {}) };
+      state.requests = remoteReqs || {};
+
+      renderPromos();
+      renderUsers();
+      renderRequests();
+    }
+
+    function renderPromos() {
+      const entries = Object.entries(state.promos);
+      $("promosList").innerHTML = entries.length
+        ? entries.map(([code, p]) => `
+          <div class="item-row">
+            <div>
+              <div class="title" style="font-size:14px;">${code}</div>
+              <div class="sub">${p.days || 30} дн. PRO</div>
+            </div>
+            <button class="btn sm danger" data-del-promo="${code}">Удалить</button>
+          </div>
+        `).join("")
+        : '<div class="sub" style="margin-top:8px;">Пока нет созданных промокодов (по умолчанию работает VIP2026).</div>';
+
+      $("promosList").querySelectorAll("[data-del-promo]").forEach(btn => {
+        btn.onclick = async () => {
+          const code = btn.dataset.delPromo;
+          delete state.promos[code];
+          writeLS(LS_PROMOS, state.promos);
+          await fbDelete(`promos/${code}`);
+          renderPromos();
+        };
+      });
+    }
+
+    function renderUsers() {
+      const list = Object.values(state.users).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+      $("usersCount").textContent = `Всего пользователей: ${list.length}`;
+      $("usersList").innerHTML = list.length
+        ? list.map(u => {
+          const active = u.proUntil && Number(u.proUntil) > Date.now();
+          return `
+            <div class="item-row" style="flex-direction:column;align-items:stretch;">
+              <div class="row">
+                <div>
+                  <div class="title" style="font-size:14px;">${u.firstName || "Без имени"} ${u.username ? `(@${u.username})` : ""}</div>
+                  <div class="sub">ID: ${u.id} • PRO: ${active ? `до ${fmtDate(u.proUntil)}` : "нет"}</div>
+                </div>
+              </div>
+              <div class="row" style="margin-top:6px;">
+                <button class="btn sm green" data-give-pro="${u.id}">+30д PRO</button>
+                <button class="btn sm danger" data-rm-pro="${u.id}">Снять PRO</button>
+              </div>
+            </div>
+          `;
+        }).join("")
+        : '<div class="sub" style="margin-top:8px;">Пользователи появятся здесь после входа.</div>';
+
+      $("usersList").querySelectorAll("[data-give-pro]").forEach(btn => {
+        btn.onclick = async () => {
+          const uid = btn.dataset.givePro;
+          const u = state.users[uid] || { id: uid };
+          u.proUntil = Date.now() + 30 * 86400000;
+          state.users[uid] = u;
+          writeLS(LS_USERS, state.users);
+          await fbPut(`users/${uid}`, u);
+          if (String(uid) === String(tgUser.id)) { state.proUntil = u.proUntil; renderPlanBadge(); }
+          renderUsers();
+        };
+      });
+
+      $("usersList").querySelectorAll("[data-rm-pro]").forEach(btn => {
+        btn.onclick = async () => {
+          const uid = btn.dataset.rmPro;
+          const u = state.users[uid] || { id: uid };
+          u.proUntil = 0;
+          state.users[uid] = u;
+          writeLS(LS_USERS, state.users);
+          await fbPut(`users/${uid}`, u);
+          if (String(uid) === String(tgUser.id)) { state.proUntil = 0; renderPlanBadge(); }
+          renderUsers();
+        };
+      });
+    }
+
+    function renderRequests() {
+      const list = Object.values(state.requests).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      $("requestsList").innerHTML = list.length
+        ? list.map(r => `
+          <div class="item-row" style="flex-direction:column;align-items:flex-start;">
+            <div class="title" style="font-size:14px;">${r.car || "—"}</div>
+            <div class="sub">Контакт: ${r.contact || "—"} • ID: ${r.userId || "—"}</div>
+          </div>
+        `).join("")
+        : '<div class="sub">Заявок пока нет.</div>';
+    }
+
     $("searchInput").addEventListener("input", e => { state.query = e.target.value; renderCars(); });
     document.querySelectorAll("#originFilters .chip").forEach(btn => {
       btn.onclick = () => {
@@ -436,22 +683,42 @@
       };
     });
     $("backToCatalog").onclick = () => switchTab("catalog");
-    document.querySelectorAll(".nav-btn").forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      b.onclick = () => {
+        switchTab(b.dataset.tab);
+        if (b.dataset.tab === "admin") loadAdminData();
+      };
+    });
 
     $("applyPromoBtn").onclick = async () => {
       const code = $("promoInput").value.trim().toUpperCase();
       if (!code) return;
-      const promos = await fbGet("promos");
-      const entry = promos && promos[code];
+      const remotePromos = await fbGet("promos");
+      const localPromos = readLS(LS_PROMOS, {});
+      const promos = { ...localPromos, ...(remotePromos || {}) };
+      const entry = promos[code];
       const days = entry ? Number(entry.days || 30) : (code === "VIP2026" ? 30 : 0);
+
       if (!days) {
         $("promoMsg").innerHTML = '<span class="err">Промокод не найден</span>';
         return;
       }
+
       state.proUntil = Date.now() + days * 86400000;
-      await fbPut(`users/${tgUser.id}`, { id: tgUser.id, username: tgUser.username || "", proUntil: state.proUntil });
+      const userObj = {
+        id: tgUser.id,
+        firstName: tgUser.first_name || "Пользователь",
+        username: tgUser.username || "",
+        proUntil: state.proUntil,
+        lastSeen: Date.now()
+      };
+      const localUsers = readLS(LS_USERS, {});
+      localUsers[tgUser.id] = userObj;
+      writeLS(LS_USERS, localUsers);
+      await fbPut(`users/${tgUser.id}`, userObj);
+
       renderPlanBadge();
-      $("promoMsg").textContent = `Активирован PRO на ${days} дн.`;
+      $("promoMsg").innerHTML = `<span class="ok">PRO активирован на ${days} дн.</span>`;
     };
 
     $("sendReqBtn").onclick = async () => {
@@ -462,39 +729,73 @@
         return;
       }
       const reqId = `${Date.now()}_${tgUser.id}`;
-      await fbPut(`requests/${reqId}`, { userId: tgUser.id, car, contact, createdAt: Date.now() });
-      $("reqMsg").textContent = "Заявка отправлена.";
+      const ok = await fbPut(`requests/${reqId}`, { userId: tgUser.id, car, contact, createdAt: Date.now() });
+      $("reqMsg").innerHTML = ok
+        ? '<span class="ok">Заявка отправлена.</span>'
+        : '<span class="err">Не удалось записать в Firebase (проверь правила/URL).</span>';
       $("reqCar").value = "";
       $("reqPhone").value = "";
     };
 
     if (isAdmin) $("navAdmin").classList.remove("hidden");
 
+    $("savePromoBtn").onclick = async () => {
+      const code = $("promoCodeNew").value.trim().toUpperCase();
+      const days = Math.max(1, Number($("promoDaysNew").value || 30));
+      if (!code) {
+        $("promoAdminMsg").innerHTML = '<span class="err">Введите код промокода</span>';
+        return;
+      }
+      const obj = { code, days, createdAt: Date.now() };
+      state.promos[code] = obj;
+      writeLS(LS_PROMOS, state.promos);
+      const ok = await fbPut(`promos/${code}`, obj);
+      renderPromos();
+      $("promoCodeNew").value = "";
+      $("promoAdminMsg").innerHTML = ok
+        ? `<span class="ok">Промокод ${code} (${days} дн.) сохранён в Firebase.</span>`
+        : `<span class="ok">Сохранено локально (Firebase недоступен — проверь URL и правила).</span>`;
+    };
+
+    $("refreshAdminBtn").onclick = loadAdminData;
+
     $("saveCarBtn").onclick = async () => {
       try {
         const obj = JSON.parse($("adminCarJson").value);
         if (!obj.id || !obj.brand || !obj.model) throw new Error("Нужны id, brand, model");
-        await fbPut(`cars/${obj.id}`, obj);
+        const ok = await fbPut(`cars/${obj.id}`, obj);
+        if (!ok) throw new Error("Firebase отклонил запись");
         mergeCars({ [obj.id]: obj });
         renderCars();
-        $("adminMsg").textContent = `Авто ${obj.id} сохранено.`;
+        $("adminCarMsg").innerHTML = `<span class="ok">Комплектация ${obj.id} сохранена.</span>`;
       } catch (e) {
-        $("adminMsg").innerHTML = `<span class="err">Ошибка JSON: ${e.message}</span>`;
+        $("adminCarMsg").innerHTML = `<span class="err">Ошибка: ${e.message}</span>`;
       }
-    };
-
-    $("savePromoBtn").onclick = async () => {
-      const code = $("promoCodeNew").value.trim().toUpperCase();
-      const days = Number($("promoDaysNew").value || 30);
-      if (!code) return;
-      await fbPut(`promos/${code}`, { code, days });
-      $("adminMsg").textContent = `Промокод ${code} сохранён.`;
     };
 
     (async function init() {
       $("userInfo").textContent = `${tgUser.first_name || "Пользователь"} • ID: ${tgUser.id}`;
-      const [remoteCars, userDoc] = await Promise.all([fbGet("cars"), fbGet(`users/${tgUser.id}`)]);
-      if (userDoc && userDoc.proUntil) state.proUntil = Number(userDoc.proUntil);
+
+      const [remoteCars, userDoc] = await Promise.all([
+        fbGet("cars"),
+        fbGet(`users/${tgUser.id}`)
+      ]);
+
+      const localUsers = readLS(LS_USERS, {});
+      const prev = userDoc || localUsers[tgUser.id] || {};
+      const currentUser = {
+        id: tgUser.id,
+        firstName: tgUser.first_name || prev.firstName || "Пользователь",
+        username: tgUser.username || prev.username || "",
+        proUntil: Number(prev.proUntil || 0),
+        lastSeen: Date.now()
+      };
+
+      state.proUntil = currentUser.proUntil;
+      localUsers[tgUser.id] = currentUser;
+      writeLS(LS_USERS, localUsers);
+      fbPut(`users/${tgUser.id}`, currentUser);
+
       renderPlanBadge();
       mergeCars(remoteCars);
       renderCars();
