@@ -1,805 +1,1207 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Auto-Expert</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #0b0e14;
-      --card: #131822;
-      --card-2: #19202e;
-      --border: #263044;
-      --text: #eef2f7;
-      --muted: #8e9bb0;
-      --accent: #3b82f6;
-      --green: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 86px;
-    }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 14, 20, 0.95);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .brand { font-weight: 800; font-size: 17px; }
-    .badge {
-      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
-      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
-    }
-    .badge.pro { color: #86efac; border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.12); }
-    main { padding: 14px; max-width: 780px; margin: 0 auto; }
-    .search-box {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      font-size: 15px; outline: none; margin-bottom: 10px;
-    }
-    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
-    .chip {
-      border: 1px solid var(--border); background: var(--card); color: var(--muted);
-      padding: 8px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; cursor: pointer;
-    }
-    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .grid { display: grid; gap: 10px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; cursor: pointer;
-    }
-    .card:hover { border-color: var(--accent); }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .title { font-weight: 700; font-size: 15px; }
-    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; line-height: 1.4; }
-    .stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 12px; }
-    .pill { background: var(--card-2); padding: 4px 8px; border-radius: 8px; color: #cbd5e1; }
-    .section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .section h3 { margin: 0 0 8px; font-size: 15px; }
-    .tag-ok { color: #86efac; font-weight: 700; }
-    .tag-bad { color: #fca5a5; font-weight: 700; }
-    .tag-pro { color: var(--warn); font-size: 11px; font-weight: 800; border: 1px solid rgba(245,158,11,.4); padding: 2px 7px; border-radius: 999px; }
-    ul { margin: 6px 0 0; padding-left: 18px; color: #cbd5e1; font-size: 13.5px; line-height: 1.45; }
-    li { margin-bottom: 4px; }
-    .input, .textarea {
-      width: 100%; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      font-size: 14px; margin-top: 8px; font-family: inherit;
-    }
-    .btn {
-      width: 100%; padding: 11px; border-radius: 11px; border: 0;
-      background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
-      cursor: pointer; margin-top: 10px;
-    }
-    .btn.sm { width: auto; padding: 6px 10px; font-size: 12px; margin-top: 0; }
-    .btn.secondary { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
-    .btn.green { background: var(--green); color: #052e16; }
-    .btn.danger { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
-    .item-row {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .msg { margin-top: 8px; font-size: 13px; color: #93c5fd; }
-    .err { color: #fca5a5; }
-    .ok { color: #86efac; }
-    nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(11, 14, 20, 0.96); border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-    }
-    .nav-btn {
-      background: none; border: 0; color: var(--muted); font-size: 12px;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
-    }
-    .nav-btn.active { color: var(--accent); font-weight: 700; }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Auto-Expert</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #161d26;
+    --card-2: #1c2530;
+    --border: #263241;
+    --text: #eef3f8;
+    --muted: #8fa1b5;
+    --accent: #2f81f7;
+    --green: #2ea043;
+    --yellow: #eab308;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --pro-bg: rgba(234, 179, 8, 0.10);
+    --pro-border: rgba(234, 179, 8, 0.45);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    font-size: 14px; line-height: 1.4;
+  }
+  body { padding-bottom: 74px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px;
+    background: rgba(15, 20, 25, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.2px; }
+  .badge-top {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted); background: var(--card);
+    white-space: nowrap;
+  }
+  .badge-top.admin { color: #3fb950; border-color: rgba(63,185,80,.45); background: rgba(63,185,80,.12); }
+  .badge-top.pro { color: #facc15; border-color: var(--pro-border); background: var(--pro-bg); }
+
+  .container { padding: 12px; max-width: 680px; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(47,129,247,.35); }
+  .car-card { cursor: pointer; transition: transform .08s ease, border-color .15s ease; }
+  .car-card:active { transform: scale(0.99); }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .row-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .title { font-size: 16px; font-weight: 700; }
+  .subtitle { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 8px; border-radius: 8px;
+    font-size: 11.5px; font-weight: 600;
+    background: var(--card-2); border: 1px solid var(--border); color: #cbd6e2;
+  }
+  .pill.pro { background: var(--pro-bg); border-color: var(--pro-border); color: #facc15; }
+  .pill.green { background: rgba(46,160,67,.14); border-color: rgba(46,160,67,.4); color: #56d364; }
+  .pill.red { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.4); color: #f87171; }
+  .pill.yellow { background: rgba(234,179,8,.14); border-color: rgba(234,179,8,.45); color: #fde047; }
+
+  input, select, textarea {
+    width: 100%; padding: 10px 12px;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: #0d1218; color: var(--text);
+    font-size: 14px; outline: none; margin-top: 6px;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 68px; font-family: inherit; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; padding: 11px 14px; margin-top: 8px;
+    border: none; border-radius: 10px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    color: #fff; background: var(--accent);
+  }
+  .btn:active { filter: brightness(0.92); }
+  .btn.green { background: var(--green); }
+  .btn.yellow { background: #ca8a04; color: #0f1419; }
+  .btn.red { background: #b91c1c; }
+  .btn.ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn.sm { padding: 7px 10px; font-size: 12px; width: auto; margin-top: 0; }
+
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    padding: 6px 11px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: rgba(47,129,247,.16); border-color: var(--accent); color: #79b8ff; }
+
+  .section-title { font-size: 14px; font-weight: 800; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+  .text-green { color: #56d364; }
+  .text-yellow { color: #facc15; }
+  .text-orange { color: #fbbf24; }
+  .text-red { color: #f87171; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+
+  .pro-box {
+    background: linear-gradient(180deg, rgba(234,179,8,0.10), rgba(22,29,38,0.95));
+    border: 1px solid var(--pro-border);
+    border-radius: 14px; padding: 14px; margin-bottom: 10px;
+  }
+  .pro-header {
+    display: flex; align-items: center; justify-content: space-between;
+    font-weight: 800; color: #facc15; font-size: 14px; margin-bottom: 8px;
+  }
+  ul.clean { margin: 6px 0 0; padding-left: 18px; }
+  ul.clean li { margin: 4px 0; color: #dce5ee; }
+
+  .meter { height: 7px; border-radius: 99px; background: #232f3e; overflow: hidden; margin-top: 4px; }
+  .meter > div { height: 100%; border-radius: 99px; background: var(--accent); }
+  .score-row { margin-bottom: 8px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box {
+    background: var(--card-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 10px;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); }
+  .stat-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+  .check-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 0; border-bottom: 1px solid rgba(38,50,65,.7);
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-left { display: flex; align-items: center; gap: 8px; }
+  .check-left input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
+
+  .tabs {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: rgba(15, 20, 25, 0.96);
+    border-top: 1px solid var(--border);
+    padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .tab {
+    background: none; border: none; color: var(--muted);
+    font-size: 12px; font-weight: 600; padding: 6px 4px; cursor: pointer;
+    border-radius: 10px;
+  }
+  .tab.active { color: #58a6ff; background: rgba(47,129,247,.12); }
+
+  .shop-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px; border-radius: 10px;
+    background: var(--card-2); border: 1px solid var(--border); margin-top: 8px;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
+    background: #1f2937; color: #fff; border: 1px solid var(--border);
+    padding: 9px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    z-index: 100; display: none; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    max-width: 92%; text-align: center;
+  }
+  .compare-bar {
+    position: sticky; top: 53px; z-index: 25;
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    background: #142235; border: 1px solid var(--accent);
+    padding: 8px 12px; border-radius: 12px; margin-bottom: 10px;
+  }
+  .compare-bar.show { display: flex; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.cmp th, table.cmp td {
+    padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top;
+  }
+  table.cmp th { color: var(--muted); font-weight: 600; width: 32%; }
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">Auto-Expert</div>
-    <div id="planBadge" class="badge">FREE</div>
-  </header>
 
-  <main>
-    <section id="tab-catalog">
-      <input id="searchInput" class="search-box" placeholder="Поиск: марка, модель, мотор (1.6, 2.0, TSI), КПП..." />
-      <div class="filters" id="originFilters">
-        <button class="chip active" data-origin="all">Все</button>
-        <button class="chip" data-origin="foreign">Иномарки</button>
-        <button class="chip" data-origin="ru">Lada / ВАЗ</button>
+<div class="topbar">
+  <div class="brand">Auto-Expert</div>
+  <div id="topBadge" class="badge-top">FREE</div>
+</div>
+
+<div class="container">
+  <!-- КАТАЛОГ -->
+  <div id="view-catalog" class="view active">
+    <div id="compareBar" class="compare-bar">
+      <div id="compareText" style="font-size:12.5px;font-weight:700;">Сравнение: 0/2</div>
+      <div class="row-wrap">
+        <button class="btn sm" onclick="openCompare()">Сравнить</button>
+        <button class="btn sm ghost" onclick="clearCompare()">✕</button>
       </div>
-      <div id="statusLine" class="sub" style="margin-bottom:10px;">Загрузка...</div>
-      <div id="carList" class="grid"></div>
-    </section>
+    </div>
 
-    <section id="tab-detail" class="hidden">
-      <button class="btn secondary" id="backToCatalog" style="margin-top:0;margin-bottom:12px;">← Назад в каталог</button>
-      <div id="detailContent"></div>
-    </section>
-
-    <section id="tab-profile" class="hidden">
-      <div class="section">
-        <h3>Профиль</h3>
-        <div id="userInfo" class="sub"></div>
-        <div id="proStatusText" class="msg"></div>
-        <input id="promoInput" class="input" placeholder="Введите промокод" />
-        <button class="btn green" id="applyPromoBtn">Активировать промокод</button>
-        <div id="promoMsg" class="msg"></div>
+    <div class="card" style="padding:10px 12px;">
+      <input id="searchInput" type="text" placeholder="Поиск: шкода октавия, кабан, бочка, Haval, 1.4 TSI..." style="margin-top:0;" oninput="renderCatalog()" />
+      <div class="chips" id="filterChips">
+        <div class="chip active" data-filter="all" onclick="setFilter('all')">Все</div>
+        <div class="chip" data-filter="ru" onclick="setFilter('ru')">ВАЗ / Lada</div>
+        <div class="chip" data-filter="vag" onclick="setFilter('vag')">VAG</div>
+        <div class="chip" data-filter="de" onclick="setFilter('de')">BMW / MB</div>
+        <div class="chip" data-filter="kr" onclick="setFilter('kr')">Hyundai / Kia</div>
+        <div class="chip" data-filter="cn" onclick="setFilter('cn')">Haval / Geely</div>
+        <div class="chip" data-filter="fav" onclick="setFilter('fav')">⭐ Избранное</div>
+        <div class="chip" data-filter="seen" onclick="setFilter('seen')">👁 Смотрел</div>
       </div>
-
-      <div class="section">
-        <h3>Заявка на подбор / проверку</h3>
-        <input id="reqCar" class="input" placeholder="Какое авто и мотор интересуют" />
-        <input id="reqPhone" class="input" placeholder="Контакт (@username или телефон)" />
-        <button class="btn" id="sendReqBtn">Отправить заявку</button>
-        <div id="reqMsg" class="msg"></div>
+      <div class="row" style="margin-top:6px;">
+        <div id="catalogCount" class="muted">Загрузка...</div>
+        <select id="sortSelect" style="width:auto;margin-top:0;padding:5px 8px;font-size:12px;" onchange="renderCatalog()">
+          <option value="default">По умолчанию</option>
+          <option value="fast">Быстрее 0–100</option>
+          <option value="year">Новее</option>
+          <option value="name">По алфавиту</option>
+        </select>
       </div>
-    </section>
+    </div>
 
-    <section id="tab-admin" class="hidden">
-      <div class="section">
-        <h3>Промокоды</h3>
-        <input id="promoCodeNew" class="input" placeholder="Код (например, START30)" />
-        <input id="promoDaysNew" class="input" type="number" value="30" placeholder="Дней PRO" />
-        <button class="btn green" id="savePromoBtn">Создать промокод</button>
-        <div id="promoAdminMsg" class="msg"></div>
-        <div id="promosList"></div>
+    <div id="catalogList"></div>
+  </div>
+
+  <!-- ДЕТАЛИ АВТО -->
+  <div id="view-detail" class="view"></div>
+
+  <!-- СРАВНЕНИЕ -->
+  <div id="view-compare" class="view"></div>
+
+  <!-- ПРОФИЛЬ -->
+  <div id="view-profile" class="view">
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="title">Профиль</div>
+          <div id="profileName" class="subtitle">—</div>
+        </div>
+        <div id="profileProBadge" class="pill">FREE</div>
       </div>
+      <div id="profileStatus" style="margin-top:8px;font-size:13px;"></div>
+    </div>
 
-      <div class="section">
+    <!-- СЕРИЯ ЗАХОДОВ И МОНЕТКИ -->
+    <div class="card">
+      <div class="row">
+        <div class="section-title" style="margin:0;">🪙 Жёлтые монетки</div>
+        <div id="coinsBalance" class="pill yellow" style="font-size:13px;">0 🪙</div>
+      </div>
+      <div id="streakInfo" class="subtitle" style="margin-top:6px;"></div>
+      <div class="muted" style="margin-top:4px;font-size:11.5px;">
+        Заходи каждый день: с 3-го дня подряд начисляется +1, +2, +3… до +5 монет в день.
+      </div>
+      <button id="claimBtn" class="btn yellow" onclick="claimDailyCoin()">Отметиться сегодня</button>
+    </div>
+
+    <!-- ОБМЕН МОНЕТ НА PRO -->
+    <div class="card">
+      <div class="section-title">Обмен монеток на PRO</div>
+      <div class="muted">Подписка открывает диагностику, калькулятор ресурса, анти-скрутку и чек-листы для всех авто.</div>
+      <div id="shopList"></div>
+    </div>
+
+    <!-- ПРОМОКОД -->
+    <div class="card">
+      <div class="section-title">Активировать промокод</div>
+      <div class="muted">Купил PRO на Playerok или получил код? Введи его сюда:</div>
+      <input id="promoInput" type="text" placeholder="Введите промокод" />
+      <button class="btn green" onclick="redeemPromo()">Активировать промокод</button>
+      <div id="promoMsg" class="muted" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- ЗАЯВКА -->
+    <div class="card">
+      <div class="section-title">Заявка на подбор / проверку</div>
+      <input id="reqCar" type="text" placeholder="Какое авто и мотор интересуют" />
+      <input id="reqContact" type="text" placeholder="Контакт (@username или телефон)" />
+      <textarea id="reqNote" placeholder="Комментарий (бюджет, город, желаемый пробег — необязательно)"></textarea>
+      <button class="btn" onclick="sendRequest()">Отправить заявку</button>
+      <div id="reqMsg" class="muted" style="margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- АДМИН -->
+  <div id="view-admin" class="view">
+    <div class="card">
+      <div class="row">
+        <div class="title">Админ-панель</div>
+        <button class="btn sm ghost" onclick="syncAll(true)">↻ Обновить</button>
+      </div>
+      <div id="adminDbStatus" class="subtitle" style="margin-top:6px;">Проверка Firebase...</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Заявки (<span id="admReqCount">0</span>)</div>
+      <div id="admRequests"><div class="muted">Пока пусто.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Промокоды</div>
+      <div class="grid-2">
+        <input id="admPromoCode" type="text" placeholder="КОД (напр. PRO30)" />
+        <input id="admPromoDays" type="number" placeholder="Дней (9999=навсегда)" value="30" />
+      </div>
+      <button class="btn green" onclick="adminCreatePromo()">Создать промокод</button>
+      <div id="admPromos" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Пользователи (<span id="admUserCount">0</span>)</div>
+      <div id="admUsers"><div class="muted">Загрузка...</div></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Добавить карточку авто в базу</div>
+      <div class="grid-2">
+        <input id="admBrand" type="text" placeholder="Марка (напр. Toyota)" />
+        <input id="admModel" type="text" placeholder="Модель (напр. Camry XV70)" />
+      </div>
+      <div class="grid-2">
+        <input id="admYears" type="text" placeholder="Годы (2018-н.в.)" />
+        <input id="admEngine" type="text" placeholder="Мотор (2.5 A25A)" />
+      </div>
+      <div class="grid-2">
+        <input id="admHp" type="number" placeholder="л.с. (181)" />
+        <input id="admGearbox" type="text" placeholder="КПП (АКПП 8-ст. Aisin)" />
+      </div>
+      <div class="grid-2">
+        <input id="admAccelP" type="number" step="0.1" placeholder="0-100 паспорт" />
+        <input id="admAccelR" type="number" step="0.1" placeholder="0-100 реал" />
+      </div>
+      <div class="grid-2">
+        <input id="admResource" type="number" placeholder="Ресурс км (350000)" value="300000" />
+        <input id="admAliases" type="text" placeholder="Алиасы (тойота камри)" />
+      </div>
+      <textarea id="admPros" placeholder="Что надёжно (бесплатно)"></textarea>
+      <textarea id="admCons" placeholder="Слабые места / красные флаги (PRO)"></textarea>
+      <button class="btn" onclick="adminAddCar()">Добавить в каталог</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="catalog" onclick="switchTab('catalog')">Каталог</button>
+  <button class="tab" data-tab="profile" onclick="switchTab('profile')">Профиль</button>
+  <button class="tab" data-tab="admin" id="adminTabBtn" onclick="switchTab('admin')" style="display:none;">Админ</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const ADMIN_ID = "1883448951";
+const DB_BASE = "https://auto-expert-bot-default-rtdb.firebaseio.com/auto_app";
+const STORE_PREFIX = "auto_expert_v4_";
+
+const PRO_PLANS = [
+  { id: "d3",   label: "3 дня PRO",    days: 3,      price: 30,   hint: "Базовый тест" },
+  { id: "d30",  label: "30 дней PRO",  days: 30,     price: 270,  hint: "−10% выгода" },
+  { id: "d60",  label: "60 дней PRO",  days: 60,     price: 500,  hint: "−17% выгода" },
+  { id: "d90",  label: "90 дней PRO",  days: 90,     price: 700,  hint: "−22% выгода" },
+  { id: "life", label: "Навсегда PRO", days: 99999,  price: 1100, hint: "Один раз и навсегда" }
+];
+
+// ===== TELEGRAM USER =====
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+const rawUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+const tgUser = rawUser
+  ? { id: String(rawUser.id), name: [rawUser.first_name, rawUser.last_name].filter(Boolean).join(" ") || "Пользователь", username: rawUser.username || "" }
+  : { id: "local_" + (localStorage.getItem(STORE_PREFIX + "guest_id") || (() => { const g = String(Math.floor(100000 + Math.random()*900000)); localStorage.setItem(STORE_PREFIX + "guest_id", g); return g; })()), name: "Гость", username: "" };
+const isAdmin = tgUser.id === ADMIN_ID;
+
+// ===== ГЕНЕРАТОР БАЗОВОГО КАТАЛОГА (короткая запись -> полная карточка) =====
+function c(brand, model, years, origin, engine, hp, gearbox, drive, p, r, fuel, clr, trunk, maxKm, pros, cons, aliases, scores) {
+  const id = (brand + "_" + model + "_" + engine + "_" + gearbox).toLowerCase().replace(/[^a-z0-9а-я]+/g, "_");
+  const isDsg = /dsg|dct|s-tronic|7g-dct/i.test(gearbox);
+  const isCvt = /cvt|вариатор/i.test(gearbox);
+  const isVaz = brand === "Lada";
+  const maint = isVaz
+    ? [
+        { name: "Масло ДВС + фильтры", cost: 4500, done: false },
+        { name: "Ремень ГРМ / помпа / ролики", cost: 9000, done: false },
+        { name: "Масло КПП", cost: 3500, done: false },
+        { name: "Антикор / ревизия подвески", cost: 12000, done: false }
+      ]
+    : [
+        { name: "Масло ДВС + фильтры", cost: 8500, done: false },
+        { name: isDsg ? "Масло в DSG/DCT + фильтр" : (isCvt ? "Жижа в вариаторе CVT" : "Масло в АКПП/МКПП"), cost: isDsg || isCvt ? 18000 : 12000, done: false },
+        { name: "Свечи / тормозная жидкость", cost: 7500, done: false },
+        { name: "Ревизия ГРМ / цепи / подвески", cost: 22000, done: false }
+      ];
+  return {
+    id, brand, model, years, origin, engine, hp, gearbox, drive,
+    accelP: p, accelR: r, fuel, clr, trunk, maxResourceKm: maxKm,
+    pros, cons, aliases: (aliases || "").toLowerCase(),
+    scores: scores || { city: 7, highway: 7, family: 7, taxi: 6, winter: 7 },
+    reglament: [
+      `Масло ДВС — каждые ${isVaz ? "7–8" : "7–10"} тыс. км`,
+      isDsg ? `Масло в ${gearbox} — каждые 50–60 тыс. км` : isCvt ? `Жижа в ${gearbox} — каждые 40–50 тыс. км` : `Масло в КПП — каждые 60 тыс. км`,
+      "Антифриз и тормозная жидкость — каждые 2–3 года",
+      "Свечи зажигания — каждые 30–40 тыс. км"
+    ],
+    redFlags: [
+      isDsg ? "Пинки/вибрация на переключениях 1–2–3 и на горячую" : isCvt ? "Завывания, рывки на разгоне, стружка в поддоне" : "Толчки или задержки при включении D/R на горячую",
+      "Свежий герметик на поддоне ДВС/КПП без истории ремонта",
+      "Разная толщина ЛКП по проёмам и следы коррозии снизу",
+      "Одометр сильно ниже нормы для этого года без подтверждения в базах"
+    ],
+    checklist: [
+      "Холодный запуск: посторонние стуки, дым, ровные обороты",
+      "Компьютерная диагностика (пробег по блокам, пропуски, откаты)",
+      "Тест-драйв в пробке и под нагрузкой на трассе",
+      "Осмотр подъёмника: течи, пыльники, днище, пороги"
+    ],
+    firstMaint: maint
+  };
+}
+
+// ===== БАЗА АВТО (ВАЗ, VAG, Audi, BMW, Mercedes, Hyundai, Kia, Haval, Geely) =====
+const BUILTIN_CARS = [
+  // --- ВАЗ / LADA ---
+  c("Lada","2107","2000–2012","ru","1.6 (21067, инж)",73,"МКПП 5-ст.","Задний",15.0,16.2,"9.5/7.0",170,385,200000,"Простая конструкция, дешёвые запчасти, ремонтопригодность в любом гараже.","Коррозия кузова, шум, слабое отопление/безопасность, течи сальников.","ваз 2107 семерка классика лада",{city:5,highway:4,family:4,taxi:2,winter:5}),
+  c("Lada","2109 / 21099","1998–2004","ru","1.5 (2111, инж)",78,"МКПП 5-ст.","Передний",13.2,14.5,"8.5/6.2",165,330,220000,"Живучая подвеска, простая инжекторная схема, малый вес.","Гниют пороги/арки/стаканы, скрипучий салон, слабая электрика.","ваз 2109 21099 девятка зубило лада",{city:5,highway:4,family:4,taxi:2,winter:6}),
+  c("Lada","2110 / 2112","2000–2007","ru","1.5/1.6 (16v)",89,"МКПП 5-ст.","Передний",12.0,13.0,"8.6/6.0",165,450,240000,"Бодрый 16v мотор, большой багажник у 2110, дешёвый ремонт.","Риск обрыва ремня ГРМ (гнёт клапана), коррозия, электрика.","ваз 2110 2112 десятка двенашка лада",{city:6,highway:6,family:5,taxi:3,winter:6}),
+  c("Lada","2114 / 2115","2005–2013","ru","1.6 (8v, 11183)",81,"МКПП 5-ст.","Передний",13.0,14.0,"8.8/6.3",165,330,240000,"Неприхотливый 8-клапанный мотор, не гнёт клапана, ликвидность.","Сгнившие стаканы/пороги, слабая печка и шумоизоляция.","ваз 2114 2115 четырка пятнашка лада",{city:6,highway:5,family:4,taxi:3,winter:6}),
+  c("Lada","Kalina I/II","2007–2018","ru","1.6 (8v, 11186)",87,"МКПП 5-ст.","Передний",11.6,12.4,"8.4/6.0",160,350,280000,"Экономичный и простой 8v мотор, маневренность в городе.","Ржавчина по низу дверей, кулиса КПП, радиатор печки.","лада калина ваз 1118 1119",{city:7,highway:6,family:5,taxi:5,winter:7}),
+  c("Lada","Priora","2007–2018","ru","1.6 (16v, 21126)",98,"МКПП 5-ст.","Передний",11.5,12.3,"8.8/6.1",165,430,290000,"Хорошая динамика за свои деньги, недорогие запчасти.","Загиб клапанов при обрыве ГРМ, коррозия, шум в салоне.","лада приора ваз 2170",{city:7,highway:7,family:6,taxi:5,winter:7}),
+  c("Lada","Granta FL","2018–н.в.","ru","1.6 (8v, 11186/11182)",90,"МКПП 5-ст.","Передний",11.2,12.0,"8.5/5.8",160,520,320000,"Надёжный и дешёвый в обслуге 8v, большой багажник, простота.","Слабая шумоизоляция, возможные рыжики без антикора, вой КПП.","лада гранта фл 8кл",{city:8,highway:6,family:6,taxi:8,winter:7}),
+  c("Lada","Granta FL","2018–н.в.","ru","1.6 (16v, 21127)",106,"МКПП 5-ст.","Передний",10.5,11.1,"8.7/5.9",160,520,340000,"Хорошая тяга, проверенный мотор, низкая стоимость ТО.","Требователен к состоянию ремня ГРМ и роликов, гул КПП.","лада гранта 16кл",{city:8,highway:7,family:6,taxi:8,winter:7}),
+  c("Lada","Granta I","2012–2018","ru","1.6 (16v, 21126)",98,"АКПП 4-ст. Jatco JF414E","Передний",13.7,14.3,"9.9/6.5",160,520,300000,"Очень живучий японский автомат Jatco для пробок.","Расход выше МКПП, слабая динамика на трассе, нужен антикор.","лада гранта автомат",{city:9,highway:5,family:6,taxi:8,winter:7}),
+  c("Lada","Vesta I","2015–2022","ru","1.6 (21129)",106,"МКПП 5-ст.","Передний",11.8,12.4,"8.9/6.1",178,480,380000,"Простор, крепкий кузов (оцинковка), комфортная подвеска.","Риск воя КПП, втулки стабилизатора, гофра глушителя.","лада веста 1.6 механика",{city:8,highway:7,family:8,taxi:9,winter:8}),
+  c("Lada","Vesta I","2019–2022","ru","1.6 (H4M, Renault)",113,"Вариатор Jatco JF015E","Передний",12.2,12.8,"9.3/6.3",178,480,260000,"Удобство в городе, тихий и ровный цепной мотор H4M.","Вариатор не любит пробуксовки и трассу 150+, дороже в ремонте.","лада веста вариатор",{city:9,highway:6,family:8,taxi:7,winter:7}),
+  c("Lada","Vesta I","2016–2022","ru","1.8 (21179)",122,"МКПП 5-ст. Renault","Передний",10.2,10.9,"9.5/6.3",178,480,330000,"Неплохая динамика, прочная французская МКПП.","Склонность мотора к масложору на части партий.","лада веста 1.8 механика",{city:7,highway:8,family:8,taxi:6,winter:8}),
+  c("Lada","Vesta SW Cross","2018–2022","ru","1.6 (21129)",106,"МКПП 5-ст.","Передний",12.4,13.1,"9.2/6.4",203,480,370000,"Клиренс 203 мм, отличный универсал, энергоёмкая подвеска.","Не хватает тяги на обгонах с полной загрузкой.","веста св кросс",{city:8,highway:7,family:9,taxi:7,winter:9}),
+  c("Lada","Largus","2012–2022","ru","1.6 (16v, K4M/21129)",106,"МКПП 5-ст.","Передний",13.5,14.2,"9.8/6.8",172,560,380000,"Огромный багажник/7 мест, неубиваемая подвеска B0.","Низкий комфорт и шумоизоляция на трассе.","лада ларгус",{city:7,highway:6,family:9,taxi:8,winter:8}),
+  c("Lada","Niva Legend","2020–н.в.","ru","1.7 (21214)",83,"МКПП 5-ст. + раздатка","Полный",17.0,18.0,"12.1/8.3",200,265,250000,"Настоящая проходимость, копеечный ремонт.","Вибрации, расход, шум, слабый антикор.","нива легенд 2121",{city:4,highway:3,family:3,taxi:1,winter:9}),
+  c("Lada","Niva Travel","2021–н.в.","ru","1.7 (2123)",80,"МКПП 5-ст. + раздатка","Полный",17.5,18.4,"12.5/8.6",220,320,260000,"Лучше шумоизоляция и салон, чем у Legend, проходимость.","Слабый мотор на трассе, высокий расход топлива.","нива тревел шеви нива",{city:5,highway:3,family:5,taxi:1,winter:9}),
+  c("Lada","XRAY","2016–2022","ru","1.6 (H4M)",110,"МКПП 5-ст.","Передний",11.4,12.2,"9.0/6.2",195,361,320000,"Клиренс 195 мм, цепной H4M, платформа B0.","Тесный второй ряд, слабый ближний свет.","лада иксрей",{city:7,highway:6,family:6,taxi:6,winter:8}),
+
+  // --- VOLKSWAGEN ---
+  c("Volkswagen","Polo Sedan","2015–2020","vag","1.6 MPI (CWVA)",110,"АКПП 6-ст. AQ160","Передний",11.7,12.3,"8.5/5.6",163,460,360000,"Надёжный классический автомат Aisin, простая эксплуатация.","Угар масла у CWVA на части авто, стук поршневой на холодную.","фольксваген поло седан автомат",{city:9,highway:7,family:7,taxi:9,winter:8}),
+  c("Volkswagen","Polo Liftback","2020–н.в.","vag","1.4 TSI (CZCA)",125,"DSG DQ200 (7-ст.)","Передний",9.2,9.7,"7.2/4.8",170,530,280000,"Отличная динамика и малый расход, большой багажник лифтбека.","Сцепление и мехатроник DSG DQ200 требуют аккуратной езды в пробках.","фольксваген поло лифтбек дсг",{city:8,highway:9,family:7,taxi:6,winter:7}),
+  c("Volkswagen","Golf VII","2013–2019","vag","1.4 TSI (CHPA/CZDA)",140,"DSG DQ200 (7-ст.)","Передний",8.4,8.9,"6.8/4.7",142,380,260000,"Отличная управляемость, качество салона, тишина.","Потенциальный ремонт DSG, помпа/термостат.","фольксваген гольф 7",{city:8,highway:9,family:6,taxi:4,winter:7}),
+  c("Volkswagen","Jetta VI","2011–2018","vag","1.6 MPI (CFNA/CWVA)",105,"АКПП 6-ст. AQ250","Передний",12.5,13.1,"8.9/5.8",160,510,350000,"Просторный седан, крепкий автомат, комфорт на трассе.","Стук поршней на холодную (CFNA), течи прокладок.","фольксваген джетта 6",{city:8,highway:8,family:8,taxi:8,winter:8}),
+  c("Volkswagen","Passat B8","2015–2022","vag","1.8 TSI (CJSA)",180,"DSG DQ200 (7-ст.)","Передний",7.9,8.4,"7.8/5.2",145,586,270000,"Эталонный комфорт на трассе, огромный багажник и салон.","Сухая DSG DQ200 работает на пределе по моменту.","фольксваген пассат б8",{city:7,highway:10,family:9,taxi:5,winter:7}),
+  c("Volkswagen","Passat B8","2016–2022","vag","2.0 TDI (CRLB)",150,"DSG DQ250 (6-ст. мокрая)","Передний",8.7,9.2,"6.2/4.4",145,586,380000,"Сверхнадёжная связка для трассы, мизерный расход дизеля.","Дорогие форсунки/сажевый/EGR при плохом топливе.","фольксваген пассат дизель",{city:7,highway:10,family:9,taxi:7,winter:7}),
+  c("Volkswagen","Tiguan II","2017–2021","vag","1.4 TSI (CZDA)",150,"DSG DQ250 (6-ст. мокрая)","Передний/Полный",9.2,9.8,"8.2/5.9",200,615,300000,"Надёжная мокрая DQ250, удобный салон, хорошая ликвидность.","Обслуживание помпы и ремня, жёсткая подвеска на R19.","фольксваген тигуан 2 1.4",{city:8,highway:8,family:9,taxi:5,winter:8}),
+  c("Volkswagen","Tiguan II","2017–2021","vag","2.0 TSI (CZPA)",180,"DSG DQ500 (7-ст. мокрая)","Полный",7.7,8.2,"9.8/6.8",200,615,320000,"Один из лучших моторов и коробок в классе (DQ500).","Цена обслуживания полного привода и качественного бензина.","фольксваген тигуан 2.0",{city:8,highway:10,family:9,taxi:4,winter:9}),
+  c("Volkswagen","Touareg NF/CR","2014–2022","vag","3.0 TDI (CRCA/CVMD)",249,"АКПП 8-ст. Aisin/ZF","Полный",7.3,7.8,"9.5/6.6",220,810,380000,"Комфортный и живучий дизель, огромный запас тяги.","Дорогая пневма, течи в развале блока, тормоза.","фольксваген туарег дизель",{city:7,highway:10,family:10,taxi:2,winter:9}),
+
+  // --- SKODA ---
+  c("Skoda","Rapid","2015–2022","vag","1.6 MPI (CWVA)",110,"АКПП 6-ст. AQ160","Передний",11.8,12.4,"8.4/5.5",170,550,360000,"Огромный багажник-лифтбек, надёжный автомат, простой уход.","Возможен расход масла CWVA, жёсткий пластик.","шкода рапид автомат",{city:9,highway:8,family:8,taxi:9,winter:8}),
+  c("Skoda","Octavia A5","2009–2013","vag","1.6 MPI (BSE)",102,"МКПП 5-ст. / АКПП", "Передний",12.3,13.0,"9.2/6.2",164,560,380000,"Легендарно надёжный 8-клапанный BSE, огромный багажник.","Возраст: коррозия порогов/крышки багажника, динамика скромная.","шкода октавия а5 1.6",{city:8,highway:7,family:9,taxi:8,winter:8}),
+  c("Skoda","Octavia A7","2013–2020","vag","1.4 TSI (CHPA/CZDA)",150,"DSG DQ200 (7-ст.)","Передний",8.2,8.7,"6.9/4.8",155,568,280000,"Эталонный баланс динамики, расхода и простора.","Сцепление DSG DQ200, помпа/термостат.","шкода октавия а7 1.4 дсг",{city:8,highway:9,family:9,taxi:7,winter:8}),
+  c("Skoda","Octavia A7","2014–2020","vag","1.6 MPI (CWVA)",110,"АКПП 6-ст. AQ160","Передний",12.0,12.6,"8.6/5.7",155,568,360000,"Просторный и понятный лифтбек с классическим автоматом.","Неторопливый разгон на трассе, следить за маслом.","шкода октавия а7 1.6 автомат",{city:9,highway:7,family:9,taxi:9,winter:8}),
+  c("Skoda","Octavia A7","2013–2020","vag","1.8 TSI (CJSA)",180,"DSG DQ200 / DQ250","Передний/Полный",7.3,7.8,"8.1/5.4",155,568,290000,"Очень быстрый семейный лифтбек с огромным багажником.","Внимание к сцеплению на переднем приводе и помпе.","шкода октавия а7 1.8",{city:7,highway:10,family:9,taxi:5,winter:8}),
+  c("Skoda","Kodiaq","2017–2022","vag","2.0 TSI (CZPA)",180,"DSG DQ500 (7-ст. мокрая)","Полный",8.0,8.5,"9.9/6.9",188,635,320000,"Очень просторный кроссовер, крепчайшая DSG DQ500.","Высокая цена расходников и резины.","шкода кодиак 2.0",{city:8,highway:10,family:10,taxi:4,winter:9}),
+  c("Skoda","Superb III","2015–2022","vag","2.0 TSI (CHHB)",220,"DSG DQ250 (6-ст. мокрая)","Передний",7.0,7.5,"8.4/5.6",149,584,320000,"Бизнес-простор сзади, бодрая динамика, мокрая DSG.","Низкий клиренс, дорогая оптика/кузовщина.","шкода суперб 3",{city:7,highway:10,family:10,taxi:6,winter:7}),
+
+  // --- SEAT ---
+  c("Seat","Leon III","2013–2019","vag","1.4 TSI (CZDA)",140,"DSG DQ200 (7-ст.)","Передний",8.2,8.7,"6.8/4.7",142,380,260000,"Техника Golf VII в более ярком дизайне.","Редкие кузовные запчасти, сцепление DSG.","сеат леон",{city:8,highway:9,family:6,taxi:3,winter:7}),
+
+  // --- AUDI ---
+  c("Audi","80 B3/B4","1989–1995","vag","2.0 (ABT/ABK)",115,"МКПП 5-ст.","Передний",11.8,13.0,"9.5/6.8",140,430,350000,"Оцинкованный кузов, легендарная выносливость подвески.","Сильный возраст, электрика, впрыск.","ауди бочка 80 b3 b4",{city:6,highway:6,family:5,taxi:2,winter:7}),
+  c("Audi","100 C4","1991–1994","vag","2.3 / 2.6",133,"МКПП 5-ст.","Передний",10.8,12.0,"11.0/7.5",145,510,360000,"Огромный салон и крепкий оцинкованный кузов.","Возраст, расход топлива, капризный KE-Jetronic (на 2.3).","ауди селедка сигара 100 c4",{city:5,highway:7,family:7,taxi:2,winter:7}),
+  c("Audi","A4 B8/B9","2015–2021","vag","2.0 TFSI (CYMC)",249,"S-tronic DL382","Полный",5.8,6.2,"8.9/5.9",140,480,280000,"Шикарная управляемость, quattro, быстрая динамика.","Дорогие тормоза/ТО, следить за охлаждением и маслом.","ауди а4 б8 б9",{city:8,highway:10,family:7,taxi:3,winter:9}),
+  c("Audi","A6 C7","2014–2018","vag","3.0 TDI (CRTC)",245,"S-tronic DL501","Полный",6.1,6.5,"7.9/5.5",140,530,340000,"Тишина, роскошный трассовый лайнер, экономичный дизель.","Сложный и дорогой ремонт цепей/мехатроника.","ауди а6 с7 дизель",{city:7,highway:10,family:9,taxi:3,winter:9}),
+  c("Audi","Q5 FY","2017–2022","vag","2.0 TFSI (DAXB)",249,"S-tronic DL382","Полный",6.3,6.8,"9.5/6.5",200,550,290000,"Универсальный премиум-кроссовер с отличным салоном.","Цена оригинальных запчастей, обслуживание quattro.","ауди ку5 q5",{city:8,highway:9,family:9,taxi:3,winter:9}),
+
+  // --- BMW ---
+  c("BMW","3 Series G20","2019–2023","de","2.0d (B47)",190,"АКПП 8-ст. ZF 8HP","Полный",6.8,7.2,"6.4/4.6",136,480,350000,"Эталонная связка B47 + ZF 8HP, азартная управляемость.","Дорогая оптика/кузовщина, чувствительность к топливу.","бмв 3 трешка g20 дизель",{city:8,highway:10,family:7,taxi:3,winter:8}),
+  c("BMW","5 Series G30","2017–2022","de","3.0d (B57)",249,"АКПП 8-ст. ZF 8HP","Полный",5.7,6.1,"7.8/5.4",140,530,360000,"Блестящий баланс скорости, комфорта и надёжности.","Дорогое КАСКО и обслуживание премиум-класса.","бмв 5 пятерка g30 дизель",{city:8,highway:10,family:9,taxi:4,winter:9}),
+  c("BMW","X3 G01","2018–2022","de","2.0d (B47)",190,"АКПП 8-ст. ZF 8HP","Полный",8.0,8.4,"7.2/5.4",204,550,350000,"Практичный и экономичный кроссовер с крепким автоматом.","Стоимость расходников, жёсткость RunFlat.","бмв х3 x3 g01",{city:8,highway:9,family:9,taxi:3,winter:9}),
+  c("BMW","X5 G05","2019–2023","de","3.0d (B57)",249,"АКПП 8-ст. ZF 8HP","Полный",6.5,6.9,"8.8/6.3",214,650,360000,"Премиальный комфорт, тяговитый дизель, надёжная коробка.","Очень высокие цены на ремонт пневмы и кузова.","бмв х5 x5 g05",{city:7,highway:10,family:10,taxi:2,winter:9}),
+
+  // --- MERCEDES-BENZ ---
+  c("Mercedes-Benz","S-Class W140","1991–1998","de","3.2 (M104)",231,"АКПП 4/5-ст.","Задний",8.9,9.6,"14.5/9.8",150,525,380000,"Легендарная монументальность и плавность хода.","Дорогое содержание старой электрики, пневмы/присосок, коррозия.","мерседес кабан w140",{city:5,highway:8,family:7,taxi:1,winter:5}),
+  c("Mercedes-Benz","E-Class W210","1995–2002","de","2.4 / 3.2 (M112)",224,"АКПП 5-ст. 722.6","Задний",7.7,8.4,"13.2/8.6",150,520,380000,"Надёжнейший мотор M112 и автомат 722.6.","Сильная склонность кузова к ржавчине.","мерседес лупатый w210 очкарик",{city:6,highway:8,family:7,taxi:2,winter:5}),
+  c("Mercedes-Benz","C-Class W205","2014–2021","de","1.6T / 2.0T (M274)",184,"АКПП 7G/9G-Tronic","Задний/Полный",7.3,7.9,"8.8/5.9",140,480,290000,"Эффектный салон, мягкая подвеска, ликвидность.","Цена оригинальных запчастей, датчики/электроника.","мерседес цешка w205",{city:8,highway:9,family:7,taxi:3,winter:7}),
+  c("Mercedes-Benz","E-Class W213","2016–2022","de","2.0d (OM654)",194,"АКПП 9G-Tronic","Полный",7.3,7.7,"6.2/4.5",145,540,340000,"Очень экономичный дизель, роскошный салон.","Строгие требования к топливу и ремонту премиум-узлов.","мерседес ешка w213",{city:8,highway:10,family:9,taxi:5,winter:8}),
+  c("Mercedes-Benz","GLC X253","2016–2022","de","2.0d (OM651/OM654)",170,"АКПП 9G-Tronic","Полный",8.3,8.8,"6.9/5.2",181,550,330000,"Комфортная подвеска, полный привод, надёжная 9G-Tronic.","Дорогая подвеска и кузовщина.","мерседес glc",{city:8,highway:9,family:8,taxi:3,winter:9}),
+
+  // --- HYUNDAI ---
+  c("Hyundai","Solaris II","2017–2022","kr","1.6 (G4FG)",123,"АКПП 6-ст. A6GF1","Передний",11.2,11.8,"8.5/5.6",160,480,350000,"Идеальная городская связка для такси и новичков, дешёвое ТО.","Удаление катализатора (риск задиров), слабая шумоизоляция.","хендай хундай солярис 2 автомат",{city:9,highway:7,family:6,taxi:10,winter:8}),
+  c("Hyundai","Elantra CN7","2020–2023","kr","2.0 (G4NM)",150,"АКПП 6-ст.","Передний",9.9,10.5,"8.9/5.9",150,474,310000,"Современный дизайн, просторный салон, классический автомат.","Жёстковатая подвеска, слабая шумоизоляция арок.","хендай элантра 7",{city:8,highway:8,family:8,taxi:7,winter:7}),
+  c("Hyundai","Creta I/II","2016–2023","kr","1.6 (G4FG)",123,"АКПП 6-ст.","Передний/Полный",12.1,12.8,"9.0/6.3",190,402,330000,"Высокая ликвидность, простой и живучий автомат.","Небольшой багажник, жёсткий пластик, катализатор.","хендай крета 1.6",{city:9,highway:6,family:7,taxi:7,winter:8}),
+  c("Hyundai","Tucson IV","2021–2023","kr","2.0 (G4NM)",150,"АКПП 6-ст.","Передний/Полный",11.1,11.7,"9.8/6.8",181,539,300000,"Свежий салон, просторный второй ряд, мягкий ход.","Умеренная динамика с 2.0 л.","хендай туксон 4",{city:8,highway:7,family:9,taxi:5,winter:8}),
+  c("Hyundai","Santa Fe IV","2018–2023","kr","2.2 CRDi (D4HB)",200,"АКПП 8-ст. / 8DCT","Полный",9.2,9.8,"8.5/6.1",185,625,350000,"Отличная тяга и ресурс дизеля D4HB, огромный салон.","Цена обслуживания полного привода и шлицев раздатки.","хендай санта фе дизель",{city:7,highway:9,family:10,taxi:3,winter:9}),
+
+  // --- KIA ---
+  c("Kia","Rio IV","2017–2022","kr","1.6 (G4FG)",123,"АКПП 6-ст.","Передний",11.2,11.8,"8.5/5.6",160,480,350000,"Надёжность, дешёвые запчасти, высокая ликвидность.","Катализатор, слабое ЛКП, шумка.","киа рио 4 автомат",{city:9,highway:7,family:6,taxi:10,winter:8}),
+  c("Kia","Cerato IV","2018–2022","kr","2.0 (G4NA)",150,"АКПП 6-ст.","Передний",9.8,10.4,"9.1/6.0",150,502,300000,"Комфортный салон, хороший багажник, плавный автомат.","Контроль эндоскопом цилиндров G4NA, катализатор.","киа церато 4",{city:8,highway:8,family:8,taxi:7,winter:7}),
+  c("Kia","K5 DL3","2020–2023","kr","2.5 GDI (G4KN)",194,"АКПП 8-ст.","Передний",8.6,9.2,"9.8/6.3",155,510,290000,"Яркий внешний вид, простор сзади, современный салон.","Чувствительность GDI к топливу, слабая шумоизоляция.","киа к5 2.5",{city:8,highway:9,family:8,taxi:7,winter:7}),
+  c("Kia","Sportage IV","2016–2021","kr","2.0 (G4NA)",150,"АКПП 6-ст.","Полный",11.1,11.8,"9.9/6.7",182,491,290000,"Удобная посадка, ликвидность, классический автомат.","Следить за состоянием катализатора и шлицев раздатки.","киа спортейдж 4",{city:8,highway:7,family:9,taxi:6,winter:8}),
+  c("Kia","Sorento IV","2020–2023","kr","2.2 CRDi (D4HE)",199,"8DCT (мокрый робот)","Полный",9.2,9.7,"7.9/5.6",176,616,330000,"Экономичный дизель, огромный семейный салон.","Контроль охлаждения и масла в 8DCT.","киа соренто 4 дизель",{city:7,highway:9,family:10,taxi:3,winter:8}),
+
+  // --- HAVAL ---
+  c("Haval","Jolion","2021–н.в.","cn","1.5T (GW4G15K)",150,"7DCT (мокрый робот)","Полный",9.8,10.3,"9.5/6.8",190,337,260000,"Хорошая адаптация к РФ, надёжный чугунный блок, мокрый робот.","Задумчивость робота на старте, сколы/рыжики без антикора.","хавал джолион 1.5 робот",{city:8,highway:7,family:7,taxi:8,winter:8}),
+  c("Haval","F7 / F7x","2019–2024","cn","2.0T (GW4C20NT)",190,"7DCT (мокрый робот)","Полный",9.0,9.6,"10.8/7.5",190,450,270000,"Бодрый мотор, просторный салон, полный привод.","Расход в городе, работа робота в плотных пробках.","хавал ф7 f7x",{city:7,highway:8,family:8,taxi:6,winter:8}),
+  c("Haval","Dargo","2022–н.в.","cn","2.0T (GW4N20)",192,"7DCT (мокрый робот)","Полный",9.0,9.6,"11.2/7.8",200,333,280000,"Отличная проходимость и оснащение за свои деньги.","Небольшой багажник, расход топлива в городе.","хавал дарго",{city:7,highway:8,family:8,taxi:3,winter:9}),
+  c("Haval","M6","2023–н.в.","cn","1.5T (GW4G15F)",143,"7DCT (мокрый робот)","Передний",10.8,11.5,"9.6/6.9",170,808,260000,"Огромный багажник, доступная цена нового авто.","Простые материалы, шумка и скромная динамика.","хавал м6",{city:8,highway:7,family:9,taxi:8,winter:7}),
+
+  // --- GEELY ---
+  c("Geely","Coolray","2020–н.в.","cn","1.5T (3G15TD / 4G15)",150,"7DCT (мокрый робот)","Передний",8.4,8.9,"8.2/5.6",180,330,270000,"Очень бодрая динамика, богатые опции, крепкий робот.","Небольшой багажник, жёсткая подвеска.","джили кулрей",{city:9,highway:8,family:6,taxi:7,winter:7}),
+  c("Geely","Atlas Pro","2021–2024","cn","1.5T (3G15TD + 48V)",177,"7DCT (мокрый робот)","Полный",9.9,10.5,"9.0/6.4",171,378,270000,"Комфорт, тишина в салоне, адекватный расход с 48V.","Сложнее обслуживание мягкого гибрида.","джили атлас про",{city:8,highway:8,family:8,taxi:6,winter:8}),
+  c("Geely","Tugella","2020–2024","cn","2.0T (JLH-4G20TDB)",238,"АКПП 8-ст. Aisin","Полный",6.9,7.4,"10.5/7.0",204,446,320000,"Техника Volvo (2.0T + Aisin 8), ураганная динамика.","Расход в городе, купеобразный скошенный багажник.","джили тугелла",{city:8,highway:10,family:7,taxi:4,winter:9}),
+  c("Geely","Monjaro","2022–н.в.","cn","2.0T (JLH-4G20TDB)",238,"АКПП 8-ст. Aisin","Полный",7.7,8.2,"10.9/7.4",210,562,330000,"Один из лучших семейных кроссоверов на рынке (Aisin 8).","Высокая цена запчастей и КАСКО.","джили монджаро монжаро",{city:8,highway:10,family:10,taxi:5,winter:9})
+];
+
+// ===== STATE =====
+let state = {
+  filter: "all",
+  compare: [],
+  cars: [...BUILTIN_CARS],
+  profile: {
+    id: tgUser.id, name: tgUser.name, username: tgUser.username,
+    coins: 0, streak: 0, lastClaimDate: "",
+    proUntil: 0, proForever: false,
+    favs: [], seen: []
+  },
+  promos: {},
+  users: {},
+  requests: {},
+  dbOk: false,
+  dbMsg: "Локальный режим"
+};
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function yesterdayKey() {
+  const d = new Date(Date.now() - 86400000);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function hasPro() {
+  return isAdmin || state.profile.proForever || (Number(state.profile.proUntil || 0) > Date.now());
+}
+function lsGet(k, def) { try { const v = localStorage.getItem(STORE_PREFIX + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+function lsSet(k, v) { try { localStorage.setItem(STORE_PREFIX + k, JSON.stringify(v)); } catch (e) {} }
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+}
+
+// ===== FIREBASE REST =====
+async function fbGet(path) {
+  const r = await fetch(`${DB_BASE}/${path}.json`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return await r.json();
+}
+async function fbPut(path, data) {
+  const r = await fetch(`${DB_BASE}/${path}.json`, {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return await r.json();
+}
+async function fbDelete(path) {
+  const r = await fetch(`${DB_BASE}/${path}.json`, { method: "DELETE" });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return true;
+}
+
+function loadLocal() {
+  const savedProfile = lsGet("profile_" + tgUser.id, null);
+  if (savedProfile) state.profile = { ...state.profile, ...savedProfile };
+  const customCars = lsGet("custom_cars", []);
+  state.cars = mergeCars(BUILTIN_CARS, customCars);
+  state.promos = lsGet("promos", {});
+  state.users = lsGet("users", {});
+  state.requests = lsGet("requests", {});
+}
+function saveProfileLocal() { lsSet("profile_" + tgUser.id, state.profile); }
+function mergeCars(base, extra) {
+  const map = new Map();
+  base.forEach(x => map.set(x.id, x));
+  (extra || []).forEach(x => { if (x && x.id) map.set(x.id, x); });
+  return Array.from(map.values());
+}
+
+async function syncAll(manual = false) {
+  try {
+    const [promos, users, requests, remoteCars] = await Promise.all([
+      fbGet("promos").catch(() => null),
+      fbGet("users").catch(() => null),
+      fbGet("requests").catch(() => null),
+      fbGet("cars").catch(() => null)
+    ]);
+    if (promos && typeof promos === "object") { state.promos = promos; lsSet("promos", promos); }
+    if (users && typeof users === "object") {
+      state.users = users; lsSet("users", users);
+      if (users[tgUser.id]) {
+        const u = users[tgUser.id];
+        state.profile = {
+          ...state.profile,
+          ...u,
+          coins: Math.max(Number(state.profile.coins||0), Number(u.coins||0)),
+          proUntil: Math.max(Number(state.profile.proUntil||0), Number(u.proUntil||0)),
+          proForever: Boolean(state.profile.proForever || u.proForever),
+          favs: Array.isArray(u.favs) ? u.favs : state.profile.favs,
+          seen: Array.isArray(u.seen) ? u.seen : state.profile.seen
+        };
+        saveProfileLocal();
+      }
+    }
+    if (requests && typeof requests === "object") { state.requests = requests; lsSet("requests", requests); }
+    if (remoteCars && typeof remoteCars === "object") {
+      const list = Object.values(remoteCars);
+      lsSet("custom_cars", list);
+      state.cars = mergeCars(BUILTIN_CARS, list);
+    }
+    // Сохраняем текущего пользователя
+    try {
+      await fbPut(`users/${tgUser.id}`, state.profile);
+      state.dbOk = true; state.dbMsg = "Firebase RTDB: ОК";
+    } catch (e) {
+      state.dbOk = false; state.dbMsg = `Запись users: ${e.message}`;
+    }
+    if (manual) showToast("Синхронизация завершена");
+  } catch (e) {
+    state.dbOk = false; state.dbMsg = `Офлайн / ${e.message}`;
+  }
+  updateHeader();
+  renderCatalog();
+  renderProfile();
+  if (isAdmin) renderAdmin();
+}
+
+async function persistProfile() {
+  saveProfileLocal();
+  state.users[tgUser.id] = state.profile;
+  lsSet("users", state.users);
+  try { await fbPut(`users/${tgUser.id}`, state.profile); } catch (e) {}
+  updateHeader();
+}
+
+// ===== UI NAVIGATION =====
+function updateHeader() {
+  const badge = document.getElementById("topBadge");
+  if (isAdmin) { badge.textContent = "ADMIN / PRO"; badge.className = "badge-top admin"; }
+  else if (hasPro()) { badge.textContent = state.profile.proForever ? "PRO ∞" : "PRO"; badge.className = "badge-top pro"; }
+  else { badge.textContent = "FREE"; badge.className = "badge-top"; }
+  document.getElementById("adminTabBtn").style.display = isAdmin ? "block" : "none";
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  const view = document.getElementById("view-" + name);
+  if (view) view.classList.add("active");
+  const tab = document.querySelector(`.tab[data-tab="${name}"]`);
+  if (tab) tab.classList.add("active");
+  if (name === "catalog") renderCatalog();
+  if (name === "profile") renderProfile();
+  if (name === "admin") renderAdmin();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+// ===== CATALOG =====
+function setFilter(f) {
+  state.filter = f;
+  document.querySelectorAll("#filterChips .chip").forEach(el => el.classList.toggle("active", el.dataset.filter === f));
+  renderCatalog();
+}
+
+function matchFilter(car) {
+  const f = state.filter;
+  if (f === "all") return true;
+  if (f === "ru") return car.origin === "ru";
+  if (f === "vag") return ["Volkswagen","Skoda","Seat","Audi"].includes(car.brand);
+  if (f === "de") return ["BMW","Mercedes-Benz"].includes(car.brand);
+  if (f === "kr") return ["Hyundai","Kia"].includes(car.brand);
+  if (f === "cn") return ["Haval","Geely"].includes(car.brand);
+  if (f === "fav") return state.profile.favs.includes(car.id);
+  if (f === "seen") return state.profile.seen.includes(car.id);
+  return true;
+}
+
+function renderCatalog() {
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const sort = document.getElementById("sortSelect").value;
+  let list = state.cars.filter(car => {
+    if (!matchFilter(car)) return false;
+    if (!q) return true;
+    const hay = `${car.brand} ${car.model} ${car.years} ${car.engine} ${car.gearbox} ${car.aliases || ""}`.toLowerCase();
+    return q.split(/\s+/).every(word => hay.includes(word));
+  });
+  if (sort === "fast") list.sort((a, b) => (a.accelR || 99) - (b.accelR || 99));
+  if (sort === "year") list.sort((a, b) => parseInt(b.years) - parseInt(a.years));
+  if (sort === "name") list.sort((a, b) => (a.brand + a.model).localeCompare(b.brand + b.model));
+
+  document.getElementById("catalogCount").textContent = `Найдено: ${list.length} из ${state.cars.length}`;
+  const cb = document.getElementById("compareBar");
+  cb.classList.toggle("show", state.compare.length > 0);
+  document.getElementById("compareText").textContent = `Сравнение: ${state.compare.length}/2`;
+
+  const box = document.getElementById("catalogList");
+  if (!list.length) {
+    box.innerHTML = `<div class="card muted" style="text-align:center;">Ничего не найдено. Попробуй другой запрос или фильтр.</div>`;
+    return;
+  }
+  box.innerHTML = list.map(car => {
+    const isFav = state.profile.favs.includes(car.id);
+    const isSeen = state.profile.seen.includes(car.id);
+    const isCmp = state.compare.includes(car.id);
+    return `
+      <div class="card car-card ${isCmp ? "selected" : ""}" onclick="openCar('${car.id}')">
         <div class="row">
-          <h3 style="margin:0;">База пользователей</h3>
-          <button class="btn sm secondary" id="refreshAdminBtn">Обновить</button>
+          <div class="title">${car.brand} ${car.model}</div>
+          <div class="pill pro">+ PRO</div>
         </div>
-        <div id="usersCount" class="sub"></div>
-        <div id="usersList"></div>
+        <div class="subtitle">${car.years} • ${car.engine} • ${car.hp} л.с. • ${car.drive}</div>
+        <div class="row-wrap" style="margin-top:8px;">
+          <span class="pill">КПП: ${car.gearbox}</span>
+          <span class="pill">0–100: ${car.accelP} / ${car.accelR}с</span>
+          ${isFav ? `<span class="pill yellow">⭐</span>` : ""}
+          ${isSeen ? `<span class="pill green">👁</span>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+// ===== DETAIL =====
+function toggleFav(id) {
+  const i = state.profile.favs.indexOf(id);
+  if (i >= 0) state.profile.favs.splice(i, 1); else state.profile.favs.push(id);
+  persistProfile(); openCar(id);
+}
+function toggleSeen(id) {
+  const i = state.profile.seen.indexOf(id);
+  if (i >= 0) state.profile.seen.splice(i, 1); else state.profile.seen.push(id);
+  persistProfile(); openCar(id);
+}
+function toggleCompare(id) {
+  const i = state.compare.indexOf(id);
+  if (i >= 0) state.compare.splice(i, 1);
+  else {
+    if (state.compare.length >= 2) { state.compare.shift(); }
+    state.compare.push(id);
+    showToast(`Добавлено в сравнение (${state.compare.length}/2)`);
+  }
+  openCar(id);
+}
+function clearCompare() { state.compare = []; renderCatalog(); }
+
+function openCompare() {
+  if (state.compare.length < 2) { showToast("Выбери 2 комплектации для сравнения"); return; }
+  const a = state.cars.find(x => x.id === state.compare[0]);
+  const b = state.cars.find(x => x.id === state.compare[1]);
+  if (!a || !b) return;
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  const v = document.getElementById("view-compare");
+  v.classList.add("active");
+  v.innerHTML = `
+    <div class="row" style="margin-bottom:8px;">
+      <button class="btn sm ghost" onclick="switchTab('catalog')">← Назад</button>
+      <div class="title">Сравнение 2 авто</div>
+      <button class="btn sm ghost" onclick="clearCompare();switchTab('catalog')">Сброс</button>
+    </div>
+    <div class="card">
+      <table class="cmp">
+        <tr><th>Параметр</th><td><b>${a.brand} ${a.model}</b></td><td><b>${b.brand} ${b.model}</b></td></tr>
+        <tr><th>Годы</th><td>${a.years}</td><td>${b.years}</td></tr>
+        <tr><th>Мотор</th><td>${a.engine}</td><td>${b.engine}</td></tr>
+        <tr><th>Мощность</th><td>${a.hp} л.с.</td><td>${b.hp} л.с.</td></tr>
+        <tr><th>КПП</th><td>${a.gearbox}</td><td>${b.gearbox}</td></tr>
+        <tr><th>Привод</th><td>${a.drive}</td><td>${b.drive}</td></tr>
+        <tr><th>0–100 (паспорт/реал)</th><td>${a.accelP} / ${a.accelR}с</td><td>${b.accelP} / ${b.accelR}с</td></tr>
+        <tr><th>Расход (г/т)</th><td>${a.fuel} л</td><td>${b.fuel} л</td></tr>
+        <tr><th>Клиренс / багажник</th><td>${a.clr} мм / ${a.trunk} л</td><td>${b.clr} мм / ${b.trunk} л</td></tr>
+        ${hasPro() ? `<tr><th>Ресурс (PRO)</th><td>~${(a.maxResourceKm/1000).toFixed(0)} тыс. км</td><td>~${(b.maxResourceKm/1000).toFixed(0)} тыс. км</td></tr>` : ""}
+      </table>
+    </div>`;
+}
+
+function openCar(id) {
+  const car = state.cars.find(x => x.id === id);
+  if (!car) return;
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  const v = document.getElementById("view-detail");
+  v.classList.add("active");
+
+  const isFav = state.profile.favs.includes(car.id);
+  const isSeen = state.profile.seen.includes(car.id);
+  const isCmp = state.compare.includes(car.id);
+  const pro = hasPro();
+
+  const scoreHtml = (label, val) => `
+    <div class="score-row">
+      <div class="row" style="font-size:12.5px;"><span>${label}</span><b>${val}/10</b></div>
+      <div class="meter"><div style="width:${val*10}%;background:${val>=8?'#2ea043':val>=6?'#eab308':'#ef4444'};"></div></div>
+    </div>`;
+
+  const proBlock = pro ? `
+    <div class="card">
+      <div class="section-title text-orange">⚠ Слабые места и «красные флаги» (PRO)</div>
+      <div style="margin-bottom:8px;">${car.cons}</div>
+      <ul class="clean">${car.redFlags.map(f => `<li>${f}</li>`).join("")}</ul>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🧮 Калькулятор ресурса и анти-скрутки (PRO)</div>
+      <div class="muted">Ориентир ресурса этой связки до крупных вложений: <b class="text-yellow">${car.maxResourceKm.toLocaleString("ru-RU")} км</b></div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div>
+          <label class="muted">Год выпуска</label>
+          <input id="calcYear" type="number" value="2018" />
+        </div>
+        <div>
+          <label class="muted">Пробег сейчас (км)</label>
+          <input id="calcCurrent" type="number" value="120000" />
+        </div>
       </div>
+      <label class="muted" style="display:block;margin-top:6px;">Сколько хочешь ещё проехать (км)</label>
+      <input id="calcWant" type="number" value="100000" />
+      <button class="btn yellow" onclick="runResourceCalc('${car.id}')">Рассчитать запас и скрутку</button>
+      <div id="calcResult" style="margin-top:10px;"></div>
+    </div>
 
-      <div class="section">
-        <h3>Заявки</h3>
-        <div id="requestsList"></div>
+    <div class="card">
+      <div class="section-title">🛠 Регламент замен по пробегу (PRO)</div>
+      <ul class="clean">${car.reglament.map(x => `<li>${x}</li>`).join("")}</ul>
+    </div>
+
+    <div class="card">
+      <div class="section-title">💰 Калькулятор первого ТО после покупки (PRO)</div>
+      <div class="muted">Отметь галочками, что продавец уже сделал:</div>
+      <div id="maintList" style="margin-top:6px;">
+        ${car.firstMaint.map((m, idx) => `
+          <div class="check-item">
+            <label class="check-left">
+              <input type="checkbox" onchange="recalcMaint('${car.id}')" data-cost="${m.cost}" />
+              <span>${m.name}</span>
+            </label>
+            <b>${m.cost.toLocaleString("ru-RU")} ₽</b>
+          </div>`).join("")}
       </div>
-
-      <div class="section">
-        <h3>Добавить комплектацию (JSON)</h3>
-        <textarea id="adminCarJson" class="textarea" rows="7" placeholder='{"id":"vw_polo_16_mt","brand":"Volkswagen","model":"Polo Sedan","origin":"foreign","years":"2015–2020","engine":"1.6 MPI (CWVA)","hp":110,"gearbox":"МКПП 5-ст.","stock":10.5,"real":11.0,"reliable":"Простой атмосферник, крепкая механика.","unreliable":"Стук поршней на холодную, расход масла.","intervals":["Масло ДВС — 7–10 тыс. км","Ремень ГРМ — 90 тыс. км","Масло МКПП — 80 тыс. км"],"checklist":["Замер ЛКП","Холодный пуск","Сцепление"]}'></textarea>
-        <button class="btn" id="saveCarBtn">Сохранить в Firebase</button>
-        <div id="adminCarMsg" class="msg"></div>
+      <div class="row" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+        <span class="muted">Осталось вложить ориентировочно:</span>
+        <b id="maintTotal" class="text-yellow">${car.firstMaint.reduce((s,m)=>s+m.cost,0).toLocaleString("ru-RU")} ₽</b>
       </div>
-    </section>
-  </main>
+    </div>
 
-  <nav>
-    <button class="nav-btn active" data-tab="catalog">Каталог</button>
-    <button class="nav-btn" data-tab="profile">Профиль</button>
-    <button class="nav-btn hidden" id="navAdmin" data-tab="admin">Админ</button>
-  </nav>
+    <div class="card">
+      <div class="section-title">✅ Чек-лист осмотра (PRO)</div>
+      <ul class="clean">${car.checklist.map(x => `<li>${x}</li>`).join("")}</ul>
+    </div>
 
-  <script>
-    const ADMIN_ID = 1883448951;
-    const DB_BASE = "https://avto-expert-default-rtdb.firebaseio.com/auto_app";
-    const LS_PROMOS = "ae_promos_v2";
-    const LS_USERS = "ae_users_v2";
+    <div class="card">
+      <div class="section-title">🎯 Оценка под задачи (PRO)</div>
+      ${scoreHtml("Город / пробки", car.scores.city)}
+      ${scoreHtml("Трасса", car.scores.highway)}
+      ${scoreHtml("Семья", car.scores.family)}
+      ${scoreHtml("Такси / работа", car.scores.taxi)}
+      ${scoreHtml("Зима", car.scores.winter)}
+    </div>
+  ` : `
+    <div class="pro-box">
+      <div class="pro-header">
+        <span>🔒 Что откроется в PRO для этой машины</span>
+        <span class="pill pro">PRO</span>
+      </div>
+      <ul class="clean">
+        <li><b>Калькулятор ресурса и анти-скрутки:</b> потолок пробега связки ${car.engine} + ${car.gearbox}, расчёт запаса под твой план и проверка нормы пробега по годам.</li>
+        <li><b>Слабые места и «красные флаги»:</b> типовые поломки и признаки, при которых лучше сразу разворачиваться.</li>
+        <li><b>Регламент замен по пробегу:</b> масла, ГРМ/цепь, жижа КПП, свечи.</li>
+        <li><b>Калькулятор первого ТО</b> после покупки с галочками «уже сделано».</li>
+        <li><b>Детальный чек-лист осмотра</b> перед покупкой и тест-драйв.</li>
+        <li><b>Оценка под задачи:</b> город, трасса, семья, такси, зима (по 10-балльной шкале).</li>
+      </ul>
+      <button class="btn yellow" onclick="switchTab('profile')" style="margin-top:12px;">Активировать PRO (монетки / промокод)</button>
+    </div>
+  `;
 
-    // Каждая машина, каждый объём и каждая КПП — отдельная карточка.
-    // Бесплатно: основное + что надёжно. PRO: что ненадёжно + интервалы замен + чек-лист.
-    const SEED_CARS = [
-      // --- LADA ---
-      {
-        id:"lada_granta_fl_16_8v_mt", brand:"Lada", model:"Granta FL", origin:"ru", years:"2018–н.в.",
-        engine:"1.6 (8v, 11182/11186)", hp:90, gearbox:"МКПП 5-ст.", stock:11.6, real:12.2,
-        reliable:"Тяговитый на низах 8-клапанник, простая и дешёвая механика, доступные запчасти.",
-        unreliable:"Тросовая КПП может выть на 2-й передаче, слабые уплотнители и скрипы салона, ранняя коррозия на сколах.",
-        intervals:["Масло ДВС — каждые 7–8 тыс. км","Ремень ГРМ и ролик — 60–90 тыс. км","Регулировка клапанов — 30–40 тыс. км","Масло МКПП — 60–75 тыс. км","Свечи — 30 тыс. км"],
-        checklist:["Осмотр порогов, арок и кромки капота","Проверка шумов МКПП на 2-й передаче","Проверка печки и электрики"]
-      },
-      {
-        id:"lada_granta_fl_16_16v_mt", brand:"Lada", model:"Granta FL", origin:"ru", years:"2018–н.в.",
-        engine:"1.6 (16v, 21127)", hp:106, gearbox:"МКПП 5-ст.", stock:10.5, real:11.1,
-        reliable:"Бодрая динамика, гидрокомпенсаторы, безвтыковые поршни на свежих годах.",
-        unreliable:"Течи прокладки клапанной крышки, катушки зажигания, гул коробки, слабый антикор с завода.",
-        intervals:["Масло ДВС — 7–8 тыс. км","Ремень ГРМ с роликами и помпой — 75–90 тыс. км","Масло МКПП — 70 тыс. км","Тормозная жидкость — 45 тыс. км"],
-        checklist:["Проверка потеков масла сверху мотора","Тест сцепления и включения передач","Толщина ЛКП и днище"]
-      },
-      {
-        id:"lada_granta_16_at_jatco", brand:"Lada", model:"Granta I", origin:"ru", years:"2012–2018",
-        engine:"1.6 (16v, 21126)", hp:98, gearbox:"АКПП 4-ст. Jatco JF414E", stock:13.7, real:14.3,
-        reliable:"Японский автомат Jatco очень живучий в городе, мотор 21126 ресурсный при хорошем ТО.",
-        unreliable:"Старая версия 21126 гнёт клапана при обрыве ГРМ; повышенный расход топлива с 4-ст. АКПП; ржавчина кузова.",
-        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 45–50 тыс. км","Комплект ГРМ и помпа — 60–75 тыс. км","Охлаждающая жидкость — 60 тыс. км"],
-        checklist:["Проверка пинков АКПП на горячую","Дата последней замены ГРМ","Коррозия порогов и дна"]
-      },
-      {
-        id:"lada_vesta_16_mt", brand:"Lada", model:"Vesta I", origin:"ru", years:"2015–2022",
-        engine:"1.6 (21129)", hp:106, gearbox:"МКПП 5-ст.", stock:11.8, real:12.4,
-        reliable:"Устойчивое шасси, надёжный и простой мотор 1.6, понятная механика.",
-        unreliable:"Втулки стабилизатора и стойки часто сдаются; на ранних версиях была недолговечная гофра глушителя и робот.",
-        intervals:["Масло ДВС — 7–8 тыс. км","Ремень ГРМ и помпа — 75–90 тыс. км","Масло МКПП — 75 тыс. км","Свечи — 30 тыс. км"],
-        checklist:["Стуки передней подвески","Состояние гофры выхлопа","Проверка пробега по такси"]
-      },
-      {
-        id:"lada_vesta_16_cvt", brand:"Lada", model:"Vesta I", origin:"ru", years:"2019–2022",
-        engine:"1.6 (H4M, Renault-Nissan)", hp:113, gearbox:"Вариатор Jatco JF015E", stock:12.2, real:12.8,
-        reliable:"Очень комфортная связка для города, мотор H4M экономичный и цепной.",
-        unreliable:"Вариатор не любит пробуксовки, агрессивный старт и перегрев; у H4M возможен лёгкий расход масла к 100+ тыс.",
-        intervals:["Масло ДВС — 7–8 тыс. км","Жидкость CVT со снятием поддона и фильтра — 40–45 тыс. км","Антифриз — 60 тыс. км","Свечи иридий — 60 тыс. км"],
-        checklist:["Проверка CVT на рывки и шум при разгоне","История замены жидкости в вариаторе","Осмотр свечей/впуска"]
-      },
-      {
-        id:"lada_vesta_18_mt", brand:"Lada", model:"Vesta I", origin:"ru", years:"2016–2022",
-        engine:"1.8 (21179)", hp:122, gearbox:"МКПП 5-ст. Renault", stock:10.2, real:10.9,
-        reliable:"Хорошая тяга на трассе, крепкая коробка Renault JR5.",
-        unreliable:"Главная проблема — риск масложора на ранних партиях (особенно до 2019 г.); дороже в ремонте, чем 1.6.",
-        intervals:["Масло ДВС — 6–7 тыс. км (строго контроль уровня)","Ремень ГРМ — 75 тыс. км","Масло МКПП — 80 тыс. км","Топливный фильтр — 30 тыс. км"],
-        checklist:["Уточнить реальный расход масла","Осмотр выхлопной трубы на копоть","Компьютерная диагностика"]
-      },
-      {
-        id:"lada_niva_travel_17", brand:"Lada", model:"Niva Travel", origin:"ru", years:"2021–н.в.",
-        engine:"1.7 (2123)", hp:80, gearbox:"МКПП 5-ст. + раздатка", stock:17.5, real:18.4,
-        reliable:"Проходимость, энергоёмкая подвеска, предельно простой атмосферник.",
-        unreliable:"Вибрации карданов, течи сальников раздатки и мостов, слабая динамика на трассе, шум в салоне.",
-        intervals:["Масло ДВС — 7–8 тыс. км","Масло в мостах и раздатке — 30–40 тыс. км","Шприцовка крестовин — 10 тыс. км","Антифриз — 45 тыс. км"],
-        checklist:["Проверка люфтов в трансмиссии","Проверка понижайки и блокировки","Антикор днища и порогов"]
-      },
+  v.innerHTML = `
+    <div class="row" style="margin-bottom:8px;">
+      <button class="btn sm ghost" onclick="switchTab('catalog')">← Каталог</button>
+      <div class="row-wrap">
+        <button class="btn sm ${isFav?'yellow':'ghost'}" onclick="toggleFav('${car.id}')">⭐</button>
+        <button class="btn sm ${isSeen?'green':'ghost'}" onclick="toggleSeen('${car.id}')">👁</button>
+        <button class="btn sm ${isCmp?'':'ghost'}" onclick="toggleCompare('${car.id}')">⚖</button>
+      </div>
+    </div>
 
-      // --- VOLKSWAGEN ---
-      {
-        id:"vw_polo_16_mt", brand:"Volkswagen", model:"Polo Sedan", origin:"foreign", years:"2015–2020",
-        engine:"1.6 MPI (CWVA)", hp:110, gearbox:"МКПП 5-ст.", stock:10.5, real:11.0,
-        reliable:"Крепкая механика MQ200, отличная управляемость, оцинкованный кузов.",
-        unreliable:"Возможен стук поршней на холодную и расход масла до 200–300 г/1000 км; со временем течёт помпа.",
-        intervals:["Масло ДВС — 7–10 тыс. км","Ремень ГРМ — 90–120 тыс. км","Масло МКПП — 80–90 тыс. км","Свечи — 30–40 тыс. км"],
-        checklist:["Холодный запуск (стук поршней)","Осмотр корпуса помпы","Проверка на работу в такси"]
-      },
-      {
-        id:"vw_polo_16_at", brand:"Volkswagen", model:"Polo Sedan", origin:"foreign", years:"2015–2020",
-        engine:"1.6 MPI (CWVA)", hp:110, gearbox:"АКПП 6-ст. Aisin AQ250", stock:11.7, real:12.2,
-        reliable:"Очень удачная связка с японским автоматом Aisin 09G — идеально для города.",
-        unreliable:"У CWVA возможен угар масла; АКПП не любит перегрев и езду без замены масла после 100 тыс. км.",
-        intervals:["Масло ДВС — 7–10 тыс. км","ATF в АКПП — 50–60 тыс. км","Ремень ГРМ — 90–120 тыс. км","Тормозная жидкость — 45 тыс. км"],
-        checklist:["Плавность переключений АКПП на горячую","Следы подтёков антифриза","Замер ЛКП"]
-      },
-      {
-        id:"vw_polo_14_tsi_dsg", brand:"Volkswagen", model:"Polo Liftback", origin:"foreign", years:"2020–2022",
-        engine:"1.4 TSI (CZCA)", hp:125, gearbox:"DSG 7-ст. DQ200", stock:9.2, real:9.6,
-        reliable:"Отличная динамика и низкий расход, мотор CZCA доработан и ресурсен.",
-        unreliable:"Сухое сцепление DQ200 изнашивается в тяжёлых пробках; требователен к 95–100 бензину.",
-        intervals:["Масло ДВС — 7–8 тыс. км","Ремень ГРМ — 100–120 тыс. км","Масло в мех. части и мехатронике DQ200 — 60 тыс. км","Свечи — 40 тыс. км"],
-        checklist:["Компьютерная проверка остатка сцеплений DSG","Осмотр помпы","Проверка на ДТП и такси"]
-      },
-      {
-        id:"vw_tiguan_20_tsi_dsg", brand:"Volkswagen", model:"Tiguan II", origin:"foreign", years:"2016–2023",
-        engine:"2.0 TSI (CZPA / CHHB)", hp:180, gearbox:"DSG 7-ст. DQ500", stock:7.7, real:8.2,
-        reliable:"Мокрая коробка DQ500 — одна из самых крепких, отличная динамика и полный привод.",
-        unreliable:"К 80–120 тыс. возможны течь помпы/термостата и нагар на впускных клапанах.",
-        intervals:["Масло ДВС — 7 тыс. км","Масло в DQ500 — 60 тыс. км","Масло в муфте Haldex + сетка — 40–50 тыс. км","Антифриз — 60–80 тыс. км"],
-        checklist:["Диагностика DQ500 и Haldex","Осмотр помпы на течи","Толщина ЛКП"]
-      },
+    <div class="card">
+      <div class="row">
+        <div class="title" style="font-size:18px;">${car.brand} ${car.model}</div>
+        <span class="pill">${car.years}</span>
+      </div>
+      <div class="subtitle">${car.engine} • ${car.hp} л.с. • ${car.gearbox} • ${car.drive}</div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="stat-box"><div class="stat-label">0–100 (паспорт / реал)</div><div class="stat-val">${car.accelP} / ${car.accelR} с</div></div>
+        <div class="stat-box"><div class="stat-label">Расход (город / трасса)</div><div class="stat-val">${car.fuel} л</div></div>
+        <div class="stat-box"><div class="stat-label">Клиренс</div><div class="stat-val">${car.clr} мм</div></div>
+        <div class="stat-box"><div class="stat-label">Багажник</div><div class="stat-val">${car.trunk} л</div></div>
+      </div>
+    </div>
 
-      // --- SKODA ---
-      {
-        id:"skoda_octavia_a7_14_tsi_dsg", brand:"Skoda", model:"Octavia A7", origin:"foreign", years:"2013–2020",
-        engine:"1.4 TSI (CZDA / CHPA)", hp:150, gearbox:"DSG 7-ст. DQ200", stock:8.2, real:8.6,
-        reliable:"Удачный ременной мотор EA211, огромный багажник, отличная экономичность.",
-        unreliable:"На больших пробегах требуют замены сцепления или мехатроник DQ200; слабая заводская помпа.",
-        intervals:["Масло ДВС — 7–8 тыс. км","Ремень ГРМ — 100–120 тыс. км","Масло в DQ200 — 60 тыс. км","Свечи — 30–40 тыс. км"],
-        checklist:["Остаток дисков сцепления через сканер","Проверка помпы и термостата","История ДТП"]
-      },
-      {
-        id:"skoda_octavia_a7_16_at", brand:"Skoda", model:"Octavia A7", origin:"foreign", years:"2014–2020",
-        engine:"1.6 MPI (CWVA)", hp:110, gearbox:"АКПП 6-ст. Aisin AQ250", stock:12.2, real:12.8,
-        reliable:"Максимально простая и ликвидная связка без турбины и робота.",
-        unreliable:"Слабая динамика на трассе, возможен умеренный расход масла на CWVA.",
-        intervals:["Масло ДВС — 7–10 тыс. км","ATF в АКПП — 50–60 тыс. км","Ремень ГРМ — 90–120 тыс. км","Свечи — 30 тыс. км"],
-        checklist:["Проверка на работу в такси","Толчки АКПП при переключении R/D","Подвеска"]
-      },
-      {
-        id:"skoda_octavia_a7_18_tsi_dsg", brand:"Skoda", model:"Octavia A7", origin:"foreign", years:"2013–2019",
-        engine:"1.8 TSI (CJSA)", hp:180, gearbox:"DSG 7-ст. DQ200", stock:7.4, real:7.8,
-        reliable:"Очень быстрая и эластичная, хороший ресурс блока при правильном масле.",
-        unreliable:"DQ200 работает на пределе крутящего момента; встречаются течи термостата и помпы.",
-        intervals:["Масло ДВС — 6–7 тыс. км","Масло в DQ200 — 50–60 тыс. км","Свечи — 30 тыс. км","Цепь ГРМ (проверка угла) — после 120 тыс. км"],
-        checklist:["Проверка сцеплений и чип-тюнинга","Угол натяжения цепи","Течи антифриза"]
-      },
+    <div class="card">
+      <div class="section-title text-green">Что надёжно (бесплатно)</div>
+      <div>${car.pros}</div>
+    </div>
 
-      // --- KIA / HYUNDAI ---
-      {
-        id:"kia_rio_4_16_at", brand:"Kia", model:"Rio IV", origin:"foreign", years:"2017–2023",
-        engine:"1.6 MPI (G4FG)", hp:123, gearbox:"АКПП 6-ст.", stock:11.2, real:11.8,
-        reliable:"Очень живучая 6-ст. АКПП, простая подвеска, высокая ликвидность.",
-        unreliable:"Хрупкий катализатор (риск попадания крошки в цилиндры); тонкое ЛКП.",
-        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 50–60 тыс. км","Регулировка зазоров клапанов — 90 тыс. км","Осмотр катализатора — каждые 50 тыс. км"],
-        checklist:["Эндоскопия цилиндров и катализатора","Проверка баз на такси/каршеринг","ЛКП и зазоры"]
-      },
-      {
-        id:"kia_rio_4_14_at", brand:"Kia", model:"Rio IV", origin:"foreign", years:"2017–2023",
-        engine:"1.4 MPI (G4LC)", hp:100, gearbox:"АКПП 6-ст.", stock:12.9, real:13.5,
-        reliable:"Свежая серия Kappa с гидрокомпенсаторами, экономичная и надёжная для города.",
-        unreliable:"Слабая тяга на трассе при полной загрузке; также следить за катализатором.",
-        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 50–60 тыс. км","Свечи — 30–40 тыс. км","Антифриз — 60 тыс. км"],
-        checklist:["Проверка на работу в такси","Состояние катализатора","Работа кондиционера"]
-      },
-      {
-        id:"hyundai_solaris_2_16_at", brand:"Hyundai", model:"Solaris II", origin:"foreign", years:"2017–2023",
-        engine:"1.6 MPI (G4FG)", hp:123, gearbox:"АКПП 6-ст.", stock:11.2, real:11.7,
-        reliable:"Один из самых беспроблемных городских автоматов в классе.",
-        unreliable:"Катализатор и риск задиров при плохом бензине, сколы на передней кромке крыши и капота.",
-        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 50–60 тыс. км","Регулировка клапанов — 90 тыс. км","Тормозная жидкость — 45 тыс. км"],
-        checklist:["Эндоскопия катализатора","Юридическая проверка и такси","Подвеска"]
-      },
-      {
-        id:"kia_cerato_4_20_at", brand:"Kia", model:"Cerato IV", origin:"foreign", years:"2018–2022",
-        engine:"2.0 MPI (G4NA)", hp:150, gearbox:"АКПП 6-ст.", stock:9.8, real:10.3,
-        reliable:"Комфортная и надёжная коробка передач, просторный салон.",
-        unreliable:"Мотор G4NA чувствителен к перегреву и состоянию катализатора — возможны задиры.",
-        intervals:["Масло ДВС — 6–7.5 тыс. км","ATF в АКПП — 50–60 тыс. км","Эндоскопия — каждые 50–60 тыс. км","Антифриз — 60 тыс. км"],
-        checklist:["Обязательная эндоскопия цилиндров","Проверка на холодный пуск","Тормозные диски"]
-      },
+    ${proBlock}
+  `;
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
 
-      // --- TOYOTA / MAZDA ---
-      {
-        id:"toyota_camry_70_25_at", brand:"Toyota", model:"Camry (XV70)", origin:"foreign", years:"2018–2023",
-        engine:"2.5 (2AR-FE)", hp:181, gearbox:"АКПП 6-ст. U760E", stock:9.9, real:10.3,
-        reliable:"Эталон надёжности и ликвидности, проверенный атмосферник и автомат.",
-        unreliable:"Слабая шумоизоляция, мягкое ЛКП, высокий риск угона.",
-        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 50–60 тыс. км","Тормозная жидкость — 40 тыс. км","Антифриз — 80 тыс. км"],
-        checklist:["Юридическая проверка (ВИН/дубликаты)","Толщина ЛКП","Состояние салона на реальный пробег"]
-      },
-      {
-        id:"mazda_cx5_25_at", brand:"Mazda", model:"CX-5 (KF)", origin:"foreign", years:"2017–2024",
-        engine:"2.5 SkyActiv", hp:194, gearbox:"АКПП 6-ст. SkyActiv-Drive", stock:9.0, real:9.4,
-        reliable:"Отличный автомат, ресурсный атмосферник, точная управляемость.",
-        unreliable:"Тонкое ЛКП, встречаются отказы моторчиков складывания зеркал и быстрый износ тормозных дисков.",
-        intervals:["Масло ДВС — 7–8 тыс. км","ATF в АКПП — 50–60 тыс. км","Масло в раздатке/редукторе — 45–50 тыс. км","Свечи иридий — 80–100 тыс. км"],
-        checklist:["Работа складывания зеркал","ЛКП капота и крыши","Осмотр полного привода"]
-      },
+function runResourceCalc(carId) {
+  const car = state.cars.find(x => x.id === carId);
+  if (!car) return;
+  const year = Number(document.getElementById("calcYear").value || 2018);
+  const cur = Math.max(0, Number(document.getElementById("calcCurrent").value || 0));
+  const want = Math.max(0, Number(document.getElementById("calcWant").value || 0));
+  const total = cur + want;
+  const max = car.maxResourceKm;
+  const age = Math.max(1, new Date().getFullYear() - year);
+  const avgMin = age * 10000;
+  const avgMax = age * 22000;
 
-      // --- BMW ---
-      {
-        id:"bmw_3_g20_20d_zf", brand:"BMW", model:"3 Series (G20)", origin:"foreign", years:"2019–2024",
-        engine:"2.0D (B47)", hp:190, gearbox:"АКПП 8-ст. ZF 8HP", stock:6.8, real:7.1,
-        reliable:"Очень экономичный и ресурсный дизель B47 + лучшая в классе коробка ZF 8HP.",
-        unreliable:"Со временем требуют внимания пластиковые элементы охлаждения и система EGR.",
-        intervals:["Масло ДВС — 7–8 тыс. км","Масло в ZF 8HP — 60 тыс. км","Топливный фильтр — 20–30 тыс. км","Чистка впуска/EGR — 80–100 тыс. км"],
-        checklist:["Проверка пробега по всем блокам","Осмотр впуска и течей","Оптика и ассистенты"]
-      },
-      {
-        id:"bmw_x5_g05_30d_zf", brand:"BMW", model:"X5 (G05)", origin:"foreign", years:"2018–2024",
-        engine:"3.0D (B57)", hp:249, gearbox:"АКПП 8-ст. ZF 8HP", stock:6.5, real:6.9,
-        reliable:"Один из самых удачных современных дизелей, отличная динамика и надёжность ZF.",
-        unreliable:"Дорогие элементы подвески и оптики; важна чистота впуска.",
-        intervals:["Масло ДВС — 7–8 тыс. км","Масло в ZF 8HP — 60 тыс. км","Масло в раздатке xDrive — 50 тыс. км","Топливный фильтр — 20 тыс. км"],
-        checklist:["Пневмоподвеска","История ТО и пробег по блокам","Диагностика раздатки"]
-      },
+  let resClass = "green", resText = `✅ Запас по ресурсу есть (${total.toLocaleString("ru-RU")} из ${max.toLocaleString("ru-RU")} км).`;
+  if (total > max) { resClass = "red"; resText = `⛔ Перебор ресурса! ${cur.toLocaleString("ru-RU")} + ${want.toLocaleString("ru-RU")} = ${total.toLocaleString("ru-RU")} км при потолке ~${max.toLocaleString("ru-RU")} км.`; }
+  else if (total >= max * 0.85) { resClass = "yellow"; resText = `⚠️ Впритык к потолку (${total.toLocaleString("ru-RU")} из ${max.toLocaleString("ru-RU")} км) — заложи бюджет на крупные узлы.`; }
 
-      // --- CHINESE ---
-      {
-        id:"geely_monjaro_20t_at", brand:"Geely", model:"Monjaro", origin:"foreign", years:"2022–н.в.",
-        engine:"2.0T (JLH-4G20TDB)", hp:238, gearbox:"АКПП 8-ст. Aisin", stock:7.7, real:8.1,
-        reliable:"Классический японский автомат Aisin 8-ст., мотор на базе Volvo, богатая комплектация.",
-        unreliable:"Строгие требования к 95–98 бензину; нюансы с гарантией на авто по параллельному импорту.",
-        intervals:["Масло ДВС — 7–8 тыс. км","ATF в Aisin — 50–60 тыс. км","Масло в Haldex — 40–50 тыс. км","Свечи — 40 тыс. км"],
-        checklist:["Официальная поставка или ПИ","Русификация мультимедиа","Проверка ЛКП"]
-      },
-      {
-        id:"haval_jolion_15t_dct", brand:"Haval", model:"Jolion", origin:"foreign", years:"2021–н.в.",
-        engine:"1.5T (GW4G15K)", hp:150, gearbox:"7DCT (мокрый робот)", stock:9.8, real:10.3,
-        reliable:"Хорошая адаптация к РФ, надёжный чугунный блок, мокрый робот.",
-        unreliable:"Возможны задумчивость робота на старте и сколы/рыжики при отсутствии антикора.",
-        intervals:["Масло ДВС — 7–8 тыс. км","Масло в 7DCT — 50 тыс. км","Антифриз — 60 тыс. км","Свечи — 30–40 тыс. км"],
-        checklist:["Проверка ЛКП и антикора","Плавность робота в пробке","Работа климат-контроля"]
-      }
-    ];
+  let rollClass = "green", rollText = `Норма для ${age} лет: примерно ${(avgMin/1000).toFixed(0)}–${(avgMax/1000).toFixed(0)} тыс. км. Текущий пробег адекватный.`;
+  if (cur < avgMin * 0.75) { rollClass = "red"; rollText = `🚩 Подозрительно мало для ${age} лет (норма от ~${(avgMin/1000).toFixed(0)} тыс. км) — риск скрутки! Проверь блоки и базы.`; }
+  else if (cur > avgMax * 1.25) { rollClass = "yellow"; rollText = `⚠️ Выше среднего (норма до ~${(avgMax/1000).toFixed(0)} тыс. км) — похоже на трассу или такси.`; }
 
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { tg.ready(); tg.expand(); }
+  document.getElementById("calcResult").innerHTML = `
+    <div class="stat-box" style="margin-bottom:6px;"><div class="pill ${resClass}">${resText}</div></div>
+    <div class="stat-box"><div class="pill ${rollClass}">${rollText}</div></div>`;
+}
 
-    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || { id: ADMIN_ID, first_name: "Admin", username: "admin" };
-    const isAdmin = Number(tgUser.id) === ADMIN_ID;
+function recalcMaint() {
+  let sum = 0;
+  document.querySelectorAll('#maintList input[type="checkbox"]').forEach(cb => {
+    if (!cb.checked) sum += Number(cb.dataset.cost || 0);
+  });
+  const el = document.getElementById("maintTotal");
+  if (el) el.textContent = sum.toLocaleString("ru-RU") + " ₽";
+}
 
-    let state = {
-      cars: [...SEED_CARS],
-      promos: {},
-      users: {},
-      requests: {},
-      origin: "all",
-      query: "",
-      proUntil: 0
-    };
+// ===== PROFILE / COINS / STREAK =====
+function renderProfile() {
+  document.getElementById("profileName").textContent = `${state.profile.name} • ID: ${state.profile.id}`;
+  const pb = document.getElementById("profileProBadge");
+  const ps = document.getElementById("profileStatus");
+  if (isAdmin) {
+    pb.textContent = "ADMIN / PRO"; pb.className = "pill green";
+    ps.innerHTML = `<span class="text-green">У вас полный доступ администратора.</span>`;
+  } else if (state.profile.proForever) {
+    pb.textContent = "PRO ∞"; pb.className = "pill pro";
+    ps.innerHTML = `<span class="text-yellow">Подписка PRO активна навсегда.</span>`;
+  } else if (hasPro()) {
+    const left = Math.ceil((state.profile.proUntil - Date.now()) / 86400000);
+    pb.textContent = `PRO (${left} д.)`; pb.className = "pill pro";
+    ps.innerHTML = `<span class="text-yellow">PRO активна до ${new Date(state.profile.proUntil).toLocaleDateString("ru-RU")} (осталось ${left} дн.).</span>`;
+  } else {
+    pb.textContent = "FREE"; pb.className = "pill";
+    ps.innerHTML = `<span class="muted">Базовый доступ. Активируй PRO монетками или промокодом.</span>`;
+  }
 
-    const $ = (id) => document.getElementById(id);
-    const isPro = () => Date.now() < Number(state.proUntil || 0);
+  document.getElementById("coinsBalance").textContent = `${state.profile.coins || 0} 🪙`;
+  const claimedToday = state.profile.lastClaimDate === todayKey();
+  const st = state.profile.streak || 0;
+  document.getElementById("streakInfo").textContent = `Серия заходов: ${st} дн. 🔥 • ${claimedToday ? "Сегодня уже отмечено" : "Можно отметиться сейчас"}`;
+  const cb = document.getElementById("claimBtn");
+  cb.disabled = claimedToday;
+  cb.textContent = claimedToday ? "Отметка на сегодня получена ✓" : "Отметиться сегодня";
+  cb.style.opacity = claimedToday ? "0.6" : "1";
 
-    function readLS(key, fallback) {
-      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
-    }
-    function writeLS(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-    }
+  document.getElementById("shopList").innerHTML = PRO_PLANS.map(p => `
+    <div class="shop-item">
+      <div>
+        <b>${p.label}</b>
+        <div class="muted" style="font-size:11.5px;">${p.hint}</div>
+      </div>
+      <button class="btn sm yellow" onclick="buyPlan('${p.id}')">${p.price} 🪙</button>
+    </div>`).join("");
+}
 
-    async function fbGet(path) {
-      try {
-        const r = await fetch(`${DB_BASE}/${path}.json`);
-        if (!r.ok) return null;
-        return await r.json();
-      } catch { return null; }
-    }
+function claimDailyCoin() {
+  const today = todayKey();
+  if (state.profile.lastClaimDate === today) { showToast("Сегодня уже получено"); return; }
+  const yest = yesterdayKey();
+  const newStreak = (state.profile.lastClaimDate === yest) ? (Number(state.profile.streak || 0) + 1) : 1;
+  state.profile.streak = newStreak;
+  state.profile.lastClaimDate = today;
+  // С 3-го дня подряд: +1, +2, +3, +4, максимум +5
+  const reward = newStreak >= 3 ? Math.min(5, newStreak - 2) : 0;
+  state.profile.coins = Number(state.profile.coins || 0) + reward;
+  persistProfile();
+  renderProfile();
+  showToast(reward > 0 ? `Серия ${newStreak} дн.! +${reward} 🪙` : `Серия ${newStreak}/3 дн. Завтра ближе к монеткам!`);
+}
 
-    async function fbPut(path, data) {
-      try {
-        const r = await fetch(`${DB_BASE}/${path}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
-        });
-        return r.ok;
-      } catch { return false; }
-    }
+function buyPlan(planId) {
+  const p = PRO_PLANS.find(x => x.id === planId);
+  if (!p) return;
+  const bal = Number(state.profile.coins || 0);
+  if (bal < p.price) { showToast(`Не хватает монет: нужно ${p.price} 🪙, у тебя ${bal} 🪙`); return; }
+  state.profile.coins = bal - p.price;
+  if (p.days >= 9999) {
+    state.profile.proForever = true;
+  } else {
+    const base = Math.max(Date.now(), Number(state.profile.proUntil || 0));
+    state.profile.proUntil = base + p.days * 86400000;
+  }
+  persistProfile();
+  renderProfile();
+  showToast(`Активировано: ${p.label}!`);
+}
 
-    async function fbDelete(path) {
-      try {
-        const r = await fetch(`${DB_BASE}/${path}.json`, { method: "DELETE" });
-        return r.ok;
-      } catch { return false; }
-    }
+async function redeemPromo() {
+  const code = (document.getElementById("promoInput").value || "").trim().toUpperCase();
+  const msg = document.getElementById("promoMsg");
+  if (!code) { msg.textContent = "Введи промокод."; return; }
+  try {
+    const remote = await fbGet("promos");
+    if (remote && typeof remote === "object") { state.promos = remote; lsSet("promos", remote); }
+  } catch (e) {}
+  const promo = state.promos[code];
+  if (!promo) { msg.innerHTML = `<span class="text-red">Промокод не найден.</span>`; return; }
+  if (promo.usedBy && promo.usedBy !== tgUser.id) { msg.innerHTML = `<span class="text-red">Промокод уже использован.</span>`; return; }
+  const days = Number(promo.days || 30);
+  if (days >= 9999) state.profile.proForever = true;
+  else {
+    const base = Math.max(Date.now(), Number(state.profile.proUntil || 0));
+    state.profile.proUntil = base + days * 86400000;
+  }
+  promo.usedBy = tgUser.id;
+  promo.usedAt = Date.now();
+  state.promos[code] = promo;
+  lsSet("promos", state.promos);
+  try { await fbPut(`promos/${code}`, promo); } catch (e) {}
+  await persistProfile();
+  document.getElementById("promoInput").value = "";
+  msg.innerHTML = `<span class="text-green">Готово! PRO активирована (${days >= 9999 ? "навсегда" : days + " дн."}).</span>`;
+  renderProfile();
+}
 
-    function fmtDate(ts) {
-      if (!ts || Number(ts) <= Date.now()) return "нет";
-      return new Date(Number(ts)).toLocaleDateString("ru-RU");
-    }
+async function sendRequest() {
+  const car = (document.getElementById("reqCar").value || "").trim();
+  const contact = (document.getElementById("reqContact").value || "").trim();
+  const note = (document.getElementById("reqNote").value || "").trim();
+  const msg = document.getElementById("reqMsg");
+  if (!car || !contact) { msg.innerHTML = `<span class="text-red">Укажи авто и контакт.</span>`; return; }
+  const reqId = `${Date.now()}_${tgUser.id.replace(/[^a-zA-Z0-9_]/g,"")}`;
+  const obj = {
+    id: reqId, userId: tgUser.id, userName: tgUser.name,
+    car, contact, note, status: "Новая", createdAt: Date.now()
+  };
+  state.requests[reqId] = obj;
+  lsSet("requests", state.requests);
+  try {
+    await fbPut(`requests/${reqId}`, obj);
+    msg.innerHTML = `<span class="text-green">Заявка отправлена!</span>`;
+  } catch (e) {
+    msg.innerHTML = `<span class="text-orange">Сохранено локально (Firebase: ${e.message}). Проверь Rules для requests.</span>`;
+  }
+  document.getElementById("reqCar").value = "";
+  document.getElementById("reqContact").value = "";
+  document.getElementById("reqNote").value = "";
+  if (isAdmin) renderAdmin();
+}
 
-    function renderPlanBadge() {
-      const el = $("planBadge");
-      if (isPro() || isAdmin) {
-        el.textContent = isAdmin ? "ADMIN / PRO" : "PRO";
-        el.className = "badge pro";
-      } else {
-        el.textContent = "FREE";
-        el.className = "badge";
-      }
-      $("proStatusText").textContent = isAdmin
-        ? "У вас полный доступ администратора."
-        : (isPro() ? `PRO активен до ${fmtDate(state.proUntil)}` : "Тариф FREE: базовая информация открыта, PRO-разборы закрыты.");
-    }
+// ===== ADMIN =====
+function renderAdmin() {
+  if (!isAdmin) return;
+  document.getElementById("adminDbStatus").textContent = state.dbMsg;
 
-    function mergeCars(remoteCars) {
-      const map = new Map(SEED_CARS.map(c => [c.id, c]));
-      if (remoteCars && typeof remoteCars === "object") {
-        Object.entries(remoteCars).forEach(([k, v]) => {
-          if (v && typeof v === "object") map.set(v.id || k, { id: v.id || k, ...v });
-        });
-      }
-      state.cars = Array.from(map.values());
-    }
+  const reqs = Object.values(state.requests || {}).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+  document.getElementById("admReqCount").textContent = reqs.length;
+  document.getElementById("admRequests").innerHTML = reqs.length ? reqs.map(r => `
+    <div class="stat-box" style="margin-bottom:8px;">
+      <div class="row"><b>${r.car}</b><span class="pill ${r.status==='Закрыта'?'green':r.status==='В работе'?'yellow':'pro'}">${r.status||'Новая'}</span></div>
+      <div class="subtitle">${r.contact} • ${r.userName || r.userId}</div>
+      ${r.note ? `<div class="muted" style="margin-top:4px;">${r.note}</div>` : ""}
+      <div class="row-wrap" style="margin-top:8px;">
+        <button class="btn sm ghost" onclick="setReqStatus('${r.id}','В работе')">В работе</button>
+        <button class="btn sm green" onclick="setReqStatus('${r.id}','Закрыта')">Закрыта</button>
+        <button class="btn sm red" onclick="delReq('${r.id}')">Удалить</button>
+      </div>
+    </div>`).join("") : `<div class="muted">Заявок пока нет.</div>`;
 
-    function renderCars() {
-      const q = state.query.trim().toLowerCase();
-      const items = state.cars.filter(c => {
-        const okOrigin = state.origin === "all" || c.origin === state.origin;
-        const hay = `${c.brand} ${c.model} ${c.engine} ${c.gearbox} ${c.years}`.toLowerCase();
-        return okOrigin && (!q || hay.includes(q));
-      });
+  const promos = Object.entries(state.promos || {});
+  document.getElementById("admPromos").innerHTML = promos.length ? promos.map(([code, p]) => `
+    <div class="check-item">
+      <div><b>${code}</b> <span class="muted">(${p.days>=9999?'∞':p.days+' д.'}) ${p.usedBy?'• использован':''}</span></div>
+      <button class="btn sm red" onclick="adminDelPromo('${code}')">✕</button>
+    </div>`).join("") : `<div class="muted">Нет промокодов.</div>`;
 
-      $("statusLine").textContent = `Комплектаций в базе: ${items.length}`;
-      const list = $("carList");
-      list.innerHTML = items.map(c => `
-        <div class="card" data-id="${c.id}">
-          <div class="row">
-            <div class="title">${c.brand} ${c.model}</div>
-            <span class="tag-pro">+ PRO</span>
-          </div>
-          <div class="sub">${c.years} • ${c.engine} • ${c.hp} л.с.</div>
-          <div class="stats">
-            <span class="pill">КПП: ${c.gearbox}</span>
-            <span class="pill">0–100: ${c.stock} / ${c.real}с</span>
-          </div>
-        </div>
-      `).join("");
+  const users = Object.values(state.users || {});
+  document.getElementById("admUserCount").textContent = users.length;
+  document.getElementById("admUsers").innerHTML = users.length ? users.map(u => `
+    <div class="stat-box" style="margin-bottom:6px;">
+      <div class="row">
+        <div><b>${u.name || "User"}</b> <span class="muted">(${u.id})</span></div>
+        <span class="pill ${u.proForever || u.proUntil>Date.now() ? 'pro' : ''}">${u.proForever?'PRO ∞':(u.proUntil>Date.now()?'PRO':'FREE')}</span>
+      </div>
+      <div class="muted" style="margin-top:3px;">Монеток: ${u.coins || 0} • Стрик: ${u.streak || 0} д.</div>
+      <div class="row-wrap" style="margin-top:6px;">
+        <button class="btn sm green" onclick="adminGivePro('${u.id}',30)">+30 д.</button>
+        <button class="btn sm yellow" onclick="adminGivePro('${u.id}',99999)">∞ PRO</button>
+        <button class="btn sm ghost" onclick="adminResetPro('${u.id}')">Сброс</button>
+      </div>
+    </div>`).join("") : `<div class="muted">Пользователей пока нет.</div>`;
+}
 
-      list.querySelectorAll(".card").forEach(el => {
-        el.onclick = () => openDetail(el.dataset.id);
-      });
-    }
+async function setReqStatus(id, status) {
+  if (!state.requests[id]) return;
+  state.requests[id].status = status;
+  lsSet("requests", state.requests);
+  try { await fbPut(`requests/${id}`, state.requests[id]); } catch (e) {}
+  renderAdmin();
+}
+async function delReq(id) {
+  delete state.requests[id];
+  lsSet("requests", state.requests);
+  try { await fbDelete(`requests/${id}`); } catch (e) {}
+  renderAdmin();
+}
+async function adminCreatePromo() {
+  const code = (document.getElementById("admPromoCode").value || "").trim().toUpperCase();
+  const days = Number(document.getElementById("admPromoDays").value || 30);
+  if (!code) { showToast("Введи код"); return; }
+  const obj = { code, days, createdAt: Date.now() };
+  state.promos[code] = obj;
+  lsSet("promos", state.promos);
+  try { await fbPut(`promos/${code}`, obj); showToast("Промокод создан"); } catch (e) { showToast("Сохранено локально"); }
+  document.getElementById("admPromoCode").value = "";
+  renderAdmin();
+}
+async function adminDelPromo(code) {
+  delete state.promos[code];
+  lsSet("promos", state.promos);
+  try { await fbDelete(`promos/${code}`); } catch (e) {}
+  renderAdmin();
+}
+async function adminGivePro(uid, days) {
+  const u = state.users[uid]; if (!u) return;
+  if (days >= 9999) u.proForever = true;
+  else { u.proUntil = Math.max(Date.now(), Number(u.proUntil||0)) + days * 86400000; }
+  state.users[uid] = u; lsSet("users", state.users);
+  try { await fbPut(`users/${uid}`, u); } catch (e) {}
+  renderAdmin(); showToast("PRO выдана");
+}
+async function adminResetPro(uid) {
+  const u = state.users[uid]; if (!u) return;
+  u.proForever = false; u.proUntil = 0;
+  state.users[uid] = u; lsSet("users", state.users);
+  try { await fbPut(`users/${uid}`, u); } catch (e) {}
+  renderAdmin(); showToast("PRO сброшена");
+}
+async function adminAddCar() {
+  const brand = (document.getElementById("admBrand").value || "").trim();
+  const model = (document.getElementById("admModel").value || "").trim();
+  if (!brand || !model) { showToast("Укажи марку и модель"); return; }
+  const item = c(
+    brand, model,
+    document.getElementById("admYears").value || "2020–н.в.",
+    ["Lada","ВАЗ"].includes(brand) ? "ru" : "vag",
+    document.getElementById("admEngine").value || "1.6",
+    Number(document.getElementById("admHp").value || 120),
+    document.getElementById("admGearbox").value || "АКПП",
+    "Передний",
+    Number(document.getElementById("admAccelP").value || 10.5),
+    Number(document.getElementById("admAccelR").value || 11.1),
+    "8.5/6.0", 165, 450,
+    Number(document.getElementById("admResource").value || 300000),
+    document.getElementById("admPros").value || "Сбалансированная комплектация.",
+    document.getElementById("admCons").value || "Требуется стандартная проверка перед покупкой.",
+    document.getElementById("admAliases").value || ""
+  );
+  const custom = lsGet("custom_cars", []);
+  custom.push(item);
+  lsSet("custom_cars", custom);
+  state.cars = mergeCars(BUILTIN_CARS, custom);
+  try { await fbPut(`cars/${item.id}`, item); showToast("Добавлено в Firebase и каталог"); } catch (e) { showToast("Добавлено локально"); }
+  renderCatalog();
+}
 
-    function openDetail(id) {
-      const car = state.cars.find(c => c.id === id);
-      if (!car) return;
-
-      const hasPro = isPro() || isAdmin;
-      $("detailContent").innerHTML = `
-        <div class="section">
-          <div class="row">
-            <h3 style="margin:0;font-size:18px;">${car.brand} ${car.model}</h3>
-            <span class="badge">${car.years}</span>
-          </div>
-          <div class="sub">${car.engine} • ${car.hp} л.с. • ${car.gearbox}</div>
-          <div class="stats">
-            <span class="pill">Паспорт 0–100: ${car.stock}с</span>
-            <span class="pill">Реал 0–100: ${car.real}с</span>
-          </div>
-        </div>
-
-        <div class="section">
-          <h3><span class="tag-ok">Что надёжно (бесплатно)</span></h3>
-          <div class="sub" style="color:#e2e8f0;">${car.reliable || "—"}</div>
-        </div>
-
-        ${hasPro ? `
-          <div class="section">
-            <h3><span class="tag-bad">Что ненадёжно / слабые места (PRO)</span></h3>
-            <div class="sub" style="color:#e2e8f0;">${car.unreliable || "—"}</div>
-          </div>
-          <div class="section">
-            <h3>Регламент замен по пробегу (PRO)</h3>
-            <ul>${(car.intervals || []).map(x => `<li>${x}</li>`).join("")}</ul>
-          </div>
-          <div class="section">
-            <h3>Чек-лист осмотра (PRO)</h3>
-            <ul>${(car.checklist || []).map(x => `<li>${x}</li>`).join("")}</ul>
-          </div>
-        ` : `
-          <div class="section">
-            <div class="row">
-              <h3 style="margin:0;">Дополнительный разбор (PRO)</h3>
-              <span class="tag-pro">ЗАКРЫТО</span>
-            </div>
-            <div class="sub">В PRO-версии для этой комплектации доступны: слабые места и поломки, регламент замен по пробегу и чек-лист осмотра. Активируйте промокод во вкладке «Профиль».</div>
-            <button class="btn green" onclick="switchTab('profile')">Перейти к активации PRO</button>
-          </div>
-        `}
-      `;
-      switchTab("detail");
-    }
-
-    function switchTab(tab) {
-      ["catalog", "detail", "profile", "admin"].forEach(t => {
-        $(`tab-${t}`).classList.toggle("hidden", t !== tab);
-      });
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
-    }
-
-    async function loadAdminData() {
-      const [remotePromos, remoteUsers, remoteReqs] = await Promise.all([
-        fbGet("promos"), fbGet("users"), fbGet("requests")
-      ]);
-      const localPromos = readLS(LS_PROMOS, {});
-      const localUsers = readLS(LS_USERS, {});
-
-      state.promos = { ...localPromos, ...(remotePromos || {}) };
-      state.users = { ...localUsers, ...(remoteUsers || {}) };
-      state.requests = remoteReqs || {};
-
-      renderPromos();
-      renderUsers();
-      renderRequests();
-    }
-
-    function renderPromos() {
-      const entries = Object.entries(state.promos);
-      $("promosList").innerHTML = entries.length
-        ? entries.map(([code, p]) => `
-          <div class="item-row">
-            <div>
-              <div class="title" style="font-size:14px;">${code}</div>
-              <div class="sub">${p.days || 30} дн. PRO</div>
-            </div>
-            <button class="btn sm danger" data-del-promo="${code}">Удалить</button>
-          </div>
-        `).join("")
-        : '<div class="sub" style="margin-top:8px;">Пока нет созданных промокодов (по умолчанию работает VIP2026).</div>';
-
-      $("promosList").querySelectorAll("[data-del-promo]").forEach(btn => {
-        btn.onclick = async () => {
-          const code = btn.dataset.delPromo;
-          delete state.promos[code];
-          writeLS(LS_PROMOS, state.promos);
-          await fbDelete(`promos/${code}`);
-          renderPromos();
-        };
-      });
-    }
-
-    function renderUsers() {
-      const list = Object.values(state.users).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
-      $("usersCount").textContent = `Всего пользователей: ${list.length}`;
-      $("usersList").innerHTML = list.length
-        ? list.map(u => {
-          const active = u.proUntil && Number(u.proUntil) > Date.now();
-          return `
-            <div class="item-row" style="flex-direction:column;align-items:stretch;">
-              <div class="row">
-                <div>
-                  <div class="title" style="font-size:14px;">${u.firstName || "Без имени"} ${u.username ? `(@${u.username})` : ""}</div>
-                  <div class="sub">ID: ${u.id} • PRO: ${active ? `до ${fmtDate(u.proUntil)}` : "нет"}</div>
-                </div>
-              </div>
-              <div class="row" style="margin-top:6px;">
-                <button class="btn sm green" data-give-pro="${u.id}">+30д PRO</button>
-                <button class="btn sm danger" data-rm-pro="${u.id}">Снять PRO</button>
-              </div>
-            </div>
-          `;
-        }).join("")
-        : '<div class="sub" style="margin-top:8px;">Пользователи появятся здесь после входа.</div>';
-
-      $("usersList").querySelectorAll("[data-give-pro]").forEach(btn => {
-        btn.onclick = async () => {
-          const uid = btn.dataset.givePro;
-          const u = state.users[uid] || { id: uid };
-          u.proUntil = Date.now() + 30 * 86400000;
-          state.users[uid] = u;
-          writeLS(LS_USERS, state.users);
-          await fbPut(`users/${uid}`, u);
-          if (String(uid) === String(tgUser.id)) { state.proUntil = u.proUntil; renderPlanBadge(); }
-          renderUsers();
-        };
-      });
-
-      $("usersList").querySelectorAll("[data-rm-pro]").forEach(btn => {
-        btn.onclick = async () => {
-          const uid = btn.dataset.rmPro;
-          const u = state.users[uid] || { id: uid };
-          u.proUntil = 0;
-          state.users[uid] = u;
-          writeLS(LS_USERS, state.users);
-          await fbPut(`users/${uid}`, u);
-          if (String(uid) === String(tgUser.id)) { state.proUntil = 0; renderPlanBadge(); }
-          renderUsers();
-        };
-      });
-    }
-
-    function renderRequests() {
-      const list = Object.values(state.requests).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      $("requestsList").innerHTML = list.length
-        ? list.map(r => `
-          <div class="item-row" style="flex-direction:column;align-items:flex-start;">
-            <div class="title" style="font-size:14px;">${r.car || "—"}</div>
-            <div class="sub">Контакт: ${r.contact || "—"} • ID: ${r.userId || "—"}</div>
-          </div>
-        `).join("")
-        : '<div class="sub">Заявок пока нет.</div>';
-    }
-
-    $("searchInput").addEventListener("input", e => { state.query = e.target.value; renderCars(); });
-    document.querySelectorAll("#originFilters .chip").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("#originFilters .chip").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.origin = btn.dataset.origin;
-        renderCars();
-      };
-    });
-    $("backToCatalog").onclick = () => switchTab("catalog");
-    document.querySelectorAll(".nav-btn").forEach(b => {
-      b.onclick = () => {
-        switchTab(b.dataset.tab);
-        if (b.dataset.tab === "admin") loadAdminData();
-      };
-    });
-
-    $("applyPromoBtn").onclick = async () => {
-      const code = $("promoInput").value.trim().toUpperCase();
-      if (!code) return;
-      const remotePromos = await fbGet("promos");
-      const localPromos = readLS(LS_PROMOS, {});
-      const promos = { ...localPromos, ...(remotePromos || {}) };
-      const entry = promos[code];
-      const days = entry ? Number(entry.days || 30) : (code === "VIP2026" ? 30 : 0);
-
-      if (!days) {
-        $("promoMsg").innerHTML = '<span class="err">Промокод не найден</span>';
-        return;
-      }
-
-      state.proUntil = Date.now() + days * 86400000;
-      const userObj = {
-        id: tgUser.id,
-        firstName: tgUser.first_name || "Пользователь",
-        username: tgUser.username || "",
-        proUntil: state.proUntil,
-        lastSeen: Date.now()
-      };
-      const localUsers = readLS(LS_USERS, {});
-      localUsers[tgUser.id] = userObj;
-      writeLS(LS_USERS, localUsers);
-      await fbPut(`users/${tgUser.id}`, userObj);
-
-      renderPlanBadge();
-      $("promoMsg").innerHTML = `<span class="ok">PRO активирован на ${days} дн.</span>`;
-    };
-
-    $("sendReqBtn").onclick = async () => {
-      const car = $("reqCar").value.trim();
-      const contact = $("reqPhone").value.trim();
-      if (!car || !contact) {
-        $("reqMsg").innerHTML = '<span class="err">Заполните авто и контакт</span>';
-        return;
-      }
-      const reqId = `${Date.now()}_${tgUser.id}`;
-      const ok = await fbPut(`requests/${reqId}`, { userId: tgUser.id, car, contact, createdAt: Date.now() });
-      $("reqMsg").innerHTML = ok
-        ? '<span class="ok">Заявка отправлена.</span>'
-        : '<span class="err">Не удалось записать в Firebase (проверь правила/URL).</span>';
-      $("reqCar").value = "";
-      $("reqPhone").value = "";
-    };
-
-    if (isAdmin) $("navAdmin").classList.remove("hidden");
-
-    $("savePromoBtn").onclick = async () => {
-      const code = $("promoCodeNew").value.trim().toUpperCase();
-      const days = Math.max(1, Number($("promoDaysNew").value || 30));
-      if (!code) {
-        $("promoAdminMsg").innerHTML = '<span class="err">Введите код промокода</span>';
-        return;
-      }
-      const obj = { code, days, createdAt: Date.now() };
-      state.promos[code] = obj;
-      writeLS(LS_PROMOS, state.promos);
-      const ok = await fbPut(`promos/${code}`, obj);
-      renderPromos();
-      $("promoCodeNew").value = "";
-      $("promoAdminMsg").innerHTML = ok
-        ? `<span class="ok">Промокод ${code} (${days} дн.) сохранён в Firebase.</span>`
-        : `<span class="ok">Сохранено локально (Firebase недоступен — проверь URL и правила).</span>`;
-    };
-
-    $("refreshAdminBtn").onclick = loadAdminData;
-
-    $("saveCarBtn").onclick = async () => {
-      try {
-        const obj = JSON.parse($("adminCarJson").value);
-        if (!obj.id || !obj.brand || !obj.model) throw new Error("Нужны id, brand, model");
-        const ok = await fbPut(`cars/${obj.id}`, obj);
-        if (!ok) throw new Error("Firebase отклонил запись");
-        mergeCars({ [obj.id]: obj });
-        renderCars();
-        $("adminCarMsg").innerHTML = `<span class="ok">Комплектация ${obj.id} сохранена.</span>`;
-      } catch (e) {
-        $("adminCarMsg").innerHTML = `<span class="err">Ошибка: ${e.message}</span>`;
-      }
-    };
-
-    (async function init() {
-      $("userInfo").textContent = `${tgUser.first_name || "Пользователь"} • ID: ${tgUser.id}`;
-
-      const [remoteCars, userDoc] = await Promise.all([
-        fbGet("cars"),
-        fbGet(`users/${tgUser.id}`)
-      ]);
-
-      const localUsers = readLS(LS_USERS, {});
-      const prev = userDoc || localUsers[tgUser.id] || {};
-      const currentUser = {
-        id: tgUser.id,
-        firstName: tgUser.first_name || prev.firstName || "Пользователь",
-        username: tgUser.username || prev.username || "",
-        proUntil: Number(prev.proUntil || 0),
-        lastSeen: Date.now()
-      };
-
-      state.proUntil = currentUser.proUntil;
-      localUsers[tgUser.id] = currentUser;
-      writeLS(LS_USERS, localUsers);
-      fbPut(`users/${tgUser.id}`, currentUser);
-
-      renderPlanBadge();
-      mergeCars(remoteCars);
-      renderCars();
-    })();
-  </script>
+// ===== START =====
+loadLocal();
+updateHeader();
+renderCatalog();
+renderProfile();
+if (isAdmin) renderAdmin();
+syncAll(false);
+</script>
 </body>
 </html>
